@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "./Icon";
 
 export interface Option<T extends string | number> {
@@ -8,7 +8,7 @@ export interface Option<T extends string | number> {
   label: string;
 }
 
-/** 목업 .dd 드롭다운. 바깥 클릭·ESC로 닫힌다. */
+/** 필터 선택 버튼. 메뉴 내부는 화살표와 Tab으로 탐색할 수 있다. */
 export function Dropdown<T extends string | number>({
   value,
   options,
@@ -25,39 +25,93 @@ export function Dropdown<T extends string | number>({
   label?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const menuId = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const focusIndex = useRef<number | null>(null);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    if (focusIndex.current !== null) {
+      menu.current?.querySelectorAll("button")[focusIndex.current]?.focus();
+      focusIndex.current = null;
+    }
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
-  const current = options.find((o) => o.value === value);
+
+  function closeAndFocusTrigger() {
+    setOpen(false);
+    trigger.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (open && event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAndFocusTrigger();
+      return;
+    }
+
+    const direction = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+    if (!direction || !options.length) return;
+    event.preventDefault();
+    const initial = selectedIndex >= 0 ? selectedIndex : direction === 1 ? 0 : options.length - 1;
+    if (!open) {
+      focusIndex.current = initial;
+      setOpen(true);
+      return;
+    }
+
+    const buttons = Array.from(menu.current?.querySelectorAll("button") ?? []);
+    const index = buttons.findIndex((button) => button === event.target);
+    const next = index < 0 ? initial : (index + direction + buttons.length) % buttons.length;
+    buttons[next]?.focus();
+  }
+
+  const currentLabel = options[selectedIndex]?.label ?? "선택";
   return (
-    <div className={`dd${right ? " dd-r" : ""}`}>
-      <button type="button" className={`dd-btn${full ? " full" : ""}`} onClick={() => setOpen(!open)} aria-label={label}>
-        <span>{current?.label ?? "선택"}</span>
+    <div
+      ref={root}
+      className={`dd${right ? " dd-r" : ""}`}
+      onKeyDown={handleKeyDown}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className={`dd-btn${full ? " full" : ""}`}
+        onClick={() => setOpen(!open)}
+        aria-label={label ? `${label}: ${currentLabel}` : undefined}
+        aria-expanded={open}
+        aria-controls={menuId}
+      >
+        <span className="ell">{currentLabel}</span>
         <Icon name="chevD" size="s" />
       </button>
-      {open && (
-        <>
-          <button type="button" className="dd-backdrop" onClick={() => setOpen(false)} aria-label="메뉴 닫기" />
-          <div className={`dd-menu${full ? " full" : ""}`}>
-            {options.map((o) => (
-              <button
-                key={String(o.value)}
-                type="button"
-                className={`dd-opt${o.value === value ? " on" : ""}`}
-                onClick={() => {
-                  onChange(o.value);
-                  setOpen(false);
-                }}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <div ref={menu} id={menuId} className={`dd-menu${full ? " full" : ""}`} data-open={open} inert={!open}>
+        {options.map((option) => (
+          <button
+            key={String(option.value)}
+            type="button"
+            className={`dd-opt${option.value === value ? " on" : ""}`}
+            aria-pressed={option.value === value}
+            onClick={() => {
+              closeAndFocusTrigger();
+              onChange(option.value);
+            }}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -67,7 +121,7 @@ export function Seg<T extends string | number>({ value, options, onChange }: { v
   return (
     <div className="seg">
       {options.map((o) => (
-        <button key={String(o.value)} type="button" className={`seg-b${o.value === value ? " on" : ""}`} onClick={() => onChange(o.value)}>
+        <button key={String(o.value)} type="button" className={`seg-b${o.value === value ? " on" : ""}`} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -79,7 +133,7 @@ export function Tabs<T extends string>({ value, options, onChange }: { value: T;
   return (
     <div className="tabs">
       {options.map((o) => (
-        <button key={o.value} type="button" className={`tab${o.value === value ? " on" : ""}`} onClick={() => onChange(o.value)}>
+        <button key={o.value} type="button" className={`tab${o.value === value ? " on" : ""}`} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -101,7 +155,7 @@ export function Chips<T extends string | number>({
   return (
     <div className="chips">
       {options.map((o) => (
-        <button key={String(o.value)} type="button" className={`chip-b${on(o.value) ? " on" : ""}`} onClick={() => onChange(o.value)}>
+        <button key={String(o.value)} type="button" className={`chip-b${on(o.value) ? " on" : ""}`} aria-pressed={on(o.value)} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -121,7 +175,7 @@ export function Empty({ title, desc, action }: { title: string; desc?: string; a
 
 export function Loading() {
   return (
-    <div className="empty">
+    <div className="empty" role="status">
       <p className="small muted">불러오는 중…</p>
     </div>
   );
