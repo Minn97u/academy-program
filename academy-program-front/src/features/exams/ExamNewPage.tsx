@@ -143,7 +143,7 @@ function Wizard({ classId, today }: { classId?: number; today: string }) {
               이제 학생별 점수와 오답 문항을 입력할 차례예요.
             </p>
           </div>
-          <div className="stack" style={{ width: "min(480px, 100%)", textAlign: "left", border: "1px solid #EFEFEC", borderRadius: 14, padding: "6px 18px" }}>
+          <div className="stack" style={{ width: "min(480px, 100%)", textAlign: "left", border: "1px solid var(--c-line)", borderRadius: 14, padding: "6px 18px" }}>
             {[
               ["시험명", created.name],
               ["시험 유형", EXAM_TYPES[created.type].label],
@@ -152,7 +152,7 @@ function Wizard({ classId, today }: { classId?: number; today: string }) {
               ["총점 / 문항 수", `${created.total}점 / ${created.questionCount}문항`],
               ["응시 대상", `${created.participantCount}명`],
             ].map(([k, v]) => (
-              <div key={k} className="row between gap12 small" style={{ padding: "10px 0", borderBottom: "1px solid #F3F3F0" }}>
+              <div key={k} className="row between gap12 small" style={{ padding: "10px 0", borderBottom: "1px solid var(--c-line)" }}>
                 <span className="muted">{k}</span>
                 <span className="b" style={{ textAlign: "right" }}>
                   {v}

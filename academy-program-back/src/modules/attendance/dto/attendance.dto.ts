@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { AttendanceStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, MaxLength } from 'class-validator';
@@ -50,4 +50,11 @@ export class UpsertAttendanceDto {
   @IsString()
   @MaxLength(200)
   memo?: string;
+}
+
+export class UpdateAttendanceMemoDto extends PickType(UpsertAttendanceDto, ['date', 'studentId', 'classId'] as const) {
+  @ApiProperty()
+  @IsString()
+  @MaxLength(200)
+  memo: string;
 }

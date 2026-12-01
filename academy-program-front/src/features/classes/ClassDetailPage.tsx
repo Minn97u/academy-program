@@ -48,30 +48,21 @@ export function ClassDetailPage({ id }: { id: number }) {
 
   return (
     <div className="page stack gap20">
-      <PageHead title={c.name} desc={[c.grade, `${c.teacher.name} 선생님`, scheduleLabel(c)]} back={{ href: "/classes", label: "정규반 관리" }} />
+      <PageHead title={c.name} desc={[c.grade, c.description]} back={{ href: "/classes", label: "정규반 관리" }} />
       <section className="card card-pad">
-        <div className="row between wrap gap16">
-          <div className="stack gap6">
-            <div className="row gap8 wrap">
-              <span className="bdg tag">{c.grade}</span>
-              <span className="xs muted">{c.description}</span>
-            </div>
-            <h2 className="h2-l">{c.name}</h2>
-          </div>
-          <div className="row gap8 wrap">
-            <button type="button" className="btn btn-g" onClick={() => setModal("edit")}>
-              반 정보 수정
-            </button>
-            <button type="button" className="btn btn-s" onClick={() => setModal("student")}>
-              학생 추가
-            </button>
-            <Link href="/attendance" className="btn btn-s">
-              출석 체크
-            </Link>
-            <Link href={`/exams/new?classId=${c.id}`} className="btn btn-p">
-              시험 등록
-            </Link>
-          </div>
+        <div className="row gap8 wrap">
+          <button type="button" className="btn btn-g" onClick={() => setModal("edit")}>
+            반 정보 수정
+          </button>
+          <button type="button" className="btn btn-s" onClick={() => setModal("student")}>
+            학생 추가
+          </button>
+          <Link href={`/attendance?classId=${c.id}`} className="btn btn-s">
+            출석 체크
+          </Link>
+          <Link href={`/exams/new?classId=${c.id}`} className="btn btn-p">
+            시험 등록
+          </Link>
         </div>
         <div className="meta-grid">
           <div className="meta">
@@ -193,7 +184,7 @@ export function ClassDetailPage({ id }: { id: number }) {
               <h3 className="card-t">학생별 출결 현황</h3>
               <p className="card-s">누적 기준이며 출석률은 (출석+지각) / 체크한 수업일입니다</p>
             </div>
-            <Link href="/attendance" className="btn btn-p btn-sm">
+            <Link href={`/attendance?classId=${c.id}`} className="btn btn-p btn-sm">
               출석 체크하기
             </Link>
           </div>

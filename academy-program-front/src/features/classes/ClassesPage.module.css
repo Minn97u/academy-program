@@ -1,0 +1,175 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.name a:hover, .tableName a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.grade {
+  display: inline-flex;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--c-primary-subtle);
+  color: var(--c-primary-ink);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.schedule {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  background: var(--c-info-bg);
+  color: var(--c-info);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+
+.metrics div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+}
+
+.metrics dt, .description {
+  color: var(--c-text-2);
+  font-size: 13px;
+}
+
+.metrics dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-line);
+}
+
+.attendance {
+  background: var(--c-primary-subtle);
+  color: var(--c-primary-ink);
+}
+
+.attendance:hover {
+  background: var(--c-selection);
+}
+
+.tableWidth {
+  width: 100%;
+  max-width: 920px;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.tableScroll:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.table {
+  width: 100%;
+  min-width: 690px;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.table th, .table td {
+  padding: 9px 14px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.table thead th {
+  background: var(--c-sidebar);
+  color: var(--c-text-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.gradeColumn { width: 72px; }
+.scheduleColumn { width: 204px; }
+.countColumn { width: 86px; }
+.actionColumn { width: 112px; }
+
+.tableName a {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.tableSchedule {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.tableSchedule > :first-child {
+  color: var(--c-text-2);
+  overflow-wrap: anywhere;
+}
+
+.tableSchedule > :last-child {
+  white-space: nowrap;
+}
+
+.table .number, .table .tableAction {
+  text-align: center;
+  white-space: nowrap;
+}

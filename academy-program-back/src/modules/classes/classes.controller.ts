@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, Headers, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ClassesService } from './classes.service';
 import { CreateClassDto } from './dto/create-class.dto';
@@ -23,7 +24,13 @@ export class ClassesController {
 
   @Post()
   @ApiOperation({ summary: '정규반 생성' })
-  create(@Body() dto: CreateClassDto) {
+  create(@Body() dto: CreateClassDto, @Headers('authorization') authorization?: string) {
+    const key = process.env.ACADEMY_ADMIN_KEY;
+    const digest = (value: string) => createHash('sha256').update(value).digest();
+    if (!key || key.length < 32 || !authorization ||
+        !timingSafeEqual(digest(authorization), digest(`Bearer ${key}`))) {
+      throw new ForbiddenException('관리자 등록 키를 확인하세요.');
+    }
     return this.classes.create(dto);
   }
 

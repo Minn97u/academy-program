@@ -19,6 +19,7 @@ export function ClassFormModal({ initial, onClose, onSaved }: { initial?: ClassR
       ? { name: initial.name, grade: initial.grade, teacherId: initial.teacherId, days: initial.days, startTime: initial.startTime, endTime: initial.endTime, description: initial.description }
       : EMPTY,
   );
+  const [adminKey, setAdminKey] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
   const set = <K extends keyof ClassInput>(k: K, v: ClassInput[K]) => setForm((f) => ({ ...f, [k]: v }));
@@ -28,10 +29,11 @@ export function ClassFormModal({ initial, onClose, onSaved }: { initial?: ClassR
     if (!form.name.trim()) return setErr("반 이름을 입력하세요.");
     if (!form.days.length) return setErr("수업 요일을 하나 이상 선택하세요.");
     if (form.startTime >= form.endTime) return setErr("종료 시간은 시작 시간보다 늦어야 합니다.");
+    if (!initial && !adminKey) return setErr("관리자 등록 키를 입력하세요.");
     setSaving(true);
     try {
       const payload = { ...form, name: form.name.trim(), teacherId };
-      onSaved(initial ? await api.classes.update(initial.id, payload) : await api.classes.create(payload));
+      onSaved(initial ? await api.classes.update(initial.id, payload) : await api.classes.create(payload, adminKey));
     } catch (e) {
       setErr(e instanceof ApiError ? e.message : "저장에 실패했어요");
     } finally {
@@ -97,6 +99,12 @@ export function ClassFormModal({ initial, onClose, onSaved }: { initial?: ClassR
         </label>
         <textarea id="mc-d" className="inp" style={{ minHeight: 72 }} placeholder="반의 학습 목표나 진도를 적어 주세요" value={form.description} onChange={(e) => set("description", e.target.value)} />
       </div>
+      {!initial && (
+        <div className="field">
+          <label className="lab" htmlFor="mc-admin-key">관리자 등록 키</label>
+          <input id="mc-admin-key" className="inp" type="password" autoComplete="off" value={adminKey} onChange={(event) => setAdminKey(event.target.value)} />
+        </div>
+      )}
       {err && <span className="err-t">{err}</span>}
     </Modal>
   );

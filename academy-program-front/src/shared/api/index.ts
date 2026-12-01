@@ -28,7 +28,7 @@ export const api = {
   classes: {
     list: () => request<ClassRoom[]>("GET", "/classes"),
     get: (id: number) => request<ClassRoom>("GET", `/classes/${id}`),
-    create: (input: ClassInput) => request<ClassRoom>("POST", "/classes", input),
+    create: (input: ClassInput, adminKey: string) => request<ClassRoom>("POST", "/classes", input, `Bearer ${adminKey}`),
     update: (id: number, input: Partial<ClassInput>) => request<ClassRoom>("PATCH", `/classes/${id}`, input),
     remove: (id: number) => request<{ deleted: true }>("DELETE", `/classes/${id}`),
   },
@@ -56,6 +56,8 @@ export const api = {
       request<{ date: string; count: number }[]>("GET", `/attendance/calendar${qs({ month, classId })}`),
     save: (input: { classId: number; studentId: number; date: string; status: AttendanceStatus; memo?: string }) =>
       request<{ studentId: number; date: string; status: AttendanceStatus; memo: string }>("PUT", "/attendance", input),
+    updateMemo: (input: { classId: number; studentId: number; date: string; memo: string }) =>
+      request<{ updated: true }>("PATCH", "/attendance/memo", input),
     remove: (studentId: number, date: string) => request<{ deleted: true }>("DELETE", `/attendance/${studentId}/${date}`),
   },
 };

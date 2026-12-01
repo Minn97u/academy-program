@@ -1,7 +1,7 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Put, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AttendanceService } from './attendance.service';
-import { CalendarAttendanceDto, ListAttendanceDto, UpsertAttendanceDto } from './dto/attendance.dto';
+import { CalendarAttendanceDto, ListAttendanceDto, UpdateAttendanceMemoDto, UpsertAttendanceDto } from './dto/attendance.dto';
 
 @ApiTags('attendance')
 @Controller('attendance')
@@ -24,6 +24,12 @@ export class AttendanceController {
   @ApiOperation({ summary: '출석 상태 저장 (출석/지각/결석 + 비고)' })
   upsert(@Body() dto: UpsertAttendanceDto) {
     return this.attendance.upsert(dto);
+  }
+
+  @Patch('memo')
+  @ApiOperation({ summary: '출결 비고 수정' })
+  updateMemo(@Body() dto: UpdateAttendanceMemoDto) {
+    return this.attendance.updateMemo(dto);
   }
 
   @Delete(':studentId/:date')
