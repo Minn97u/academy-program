@@ -43,7 +43,7 @@ export function ExamDetailPage({ id }: { id: number }) {
 
   return (
     <div className="page stack gap20">
-      <PageHead title={exam.name} desc={[EXAM_TYPES[exam.type].label, exam.className, dot(exam.date)]} back={{ href: "/exams", label: "시험 관리" }} />
+      <PageHead title={exam.name} back={{ href: "/exams", label: "시험 관리" }} />
       <section className="card card-pad">
         <div className="row between wrap gap12">
           <div className="stack gap6">
@@ -51,7 +51,6 @@ export function ExamDetailPage({ id }: { id: number }) {
               <span className="bdg t-mute">{EXAM_TYPES[exam.type].label}</span>
               <span className={`bdg ${st.tone}`}>{st.label}</span>
             </div>
-            <h2 className="h2-l">{exam.name}</h2>
             <div className="small muted row gap16 wrap">
               <Link href={`/classes/${exam.classId}`} className="link-b">
                 {exam.className}
@@ -129,23 +128,14 @@ function Entry({ exam, onSaved }: { exam: ExamDetail; onSaved: () => void }) {
   const [idx, setIdx] = useState(0);
   const pos = Math.min(idx, exam.students.length - 1);
   const cur = exam.students[pos];
-  const pct = Math.round((exam.enteredCount / exam.participantCount) * 100);
 
   return (
     <div className="entry">
       <section className="card">
         <div className="card-hp stack gap10">
           <div>
-            <h3 className="card-t">학생별 결과</h3>
+            <h3 className="card-t">학생 선택</h3>
             <p className="card-s">행을 선택하면 오른쪽에서 입력할 수 있어요</p>
-          </div>
-          <div className="row gap10">
-            <div className="prog grow">
-              <i style={{ width: `${pct}%` }} />
-            </div>
-            <span className="xs b num">
-              {exam.enteredCount}/{exam.participantCount}명 입력
-            </span>
           </div>
         </div>
         <div className="tbl-wrap">
@@ -321,7 +311,7 @@ function Editor({
             disabled={draft.absent}
           />
         </div>
-        <div className="row between gap8 wrap" style={{ borderTop: "1px solid #F2F2EF", paddingTop: 14 }}>
+        <div className="row between gap8 wrap" style={{ borderTop: "1px solid var(--c-line)", paddingTop: 14 }}>
           <span className="xs muted row gap6">
             {saved ? (
               <>
@@ -395,7 +385,7 @@ function Results({ exam }: { exam: ExamDetail }) {
         );
       })}
       <p className="xs muted" style={{ padding: "12px 20px 16px" }}>
-        동점은 같은 순위로 표시되며, 미입력·미응시 학생은 순위에서 제외됩니다.
+        동점은 같은 순위로 표시되며, 성적을 입력하지 않았거나 응시하지 않은 학생은 순위에서 제외됩니다.
       </p>
     </section>
   );

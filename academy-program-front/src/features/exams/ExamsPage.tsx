@@ -30,8 +30,16 @@ export function ExamsPage() {
 
   return (
     <div className="page stack gap16">
-      <PageHead title="시험 관리" desc="시험을 등록하고 학생별 결과를 입력합니다." />
-      <section className="card card-pad row gap8 wrap" style={{ padding: "14px 16px" }}>
+      <PageHead
+        title="시험 관리"
+        action={
+          <Link href="/exams/new" className="btn btn-p">
+            <Icon name="plus" size="s" />
+            시험 등록
+          </Link>
+        }
+      />
+      <section className="card list-toolbar">
         <Dropdown
           value={type}
           onChange={setType}
@@ -46,10 +54,6 @@ export function ExamsPage() {
         )}
         <div className="grow" />
         <span className="small muted">{rows.length}건</span>
-        <Link href="/exams/new" className="btn btn-p">
-          <Icon name="plus" size="s" />
-          시험 등록
-        </Link>
       </section>
 
       {exams.error && <ErrorBox message={exams.error} />}

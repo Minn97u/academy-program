@@ -37,10 +37,18 @@ export function StudentsPage() {
 
   return (
     <div className="page stack gap16">
-      <PageHead title="학생 관리" desc="학생별 성적과 출결 상태를 확인합니다." />
-      <section className="card card-pad row gap8 wrap" style={{ padding: "14px 16px" }}>
+      <PageHead
+        title="학생 관리"
+        action={
+          <button type="button" className="btn btn-p" onClick={() => setCreating(true)}>
+            <Icon name="plus" size="s" />
+            학생 등록
+          </button>
+        }
+      />
+      <section className="card list-toolbar">
         <div style={{ position: "relative", width: "min(260px, 100%)" }}>
-          <span style={{ position: "absolute", left: 12, top: 12, color: "#71717A" }}>
+          <span style={{ position: "absolute", left: 12, top: 12, color: "var(--c-text-3)" }}>
             <Icon name="search" size="s" />
           </span>
           <input className="inp" style={{ paddingLeft: 36 }} placeholder="학생 이름 검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="학생 이름 검색" />
@@ -58,10 +66,6 @@ export function StudentsPage() {
         )}
         <div className="grow" />
         <span className="small muted">{rows.length}명 표시</span>
-        <button type="button" className="btn btn-p" onClick={() => setCreating(true)}>
-          <Icon name="plus" size="s" />
-          학생 등록
-        </button>
       </section>
 
       {students.error && <ErrorBox message={students.error} />}

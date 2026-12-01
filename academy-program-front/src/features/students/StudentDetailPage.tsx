@@ -6,7 +6,7 @@ import { useState } from "react";
 import { PageHead } from "@/shared/ui/PageHead";
 import { api, errorMessage } from "@/shared/api";
 import { DOW, addMonths, dot, monthCells, monthLabel } from "@/shared/lib/date";
-import { ATT_LABEL, EXAM_TYPES, NOTE_KINDS, delta, dirCls, initial, pct, resultStatus, score, signed } from "@/shared/lib/format";
+import { ATT_LABEL, EXAM_TYPES, NOTE_KINDS, delta, dirCls, pct, resultStatus, score, signed } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import { useToday } from "@/shared/lib/use-today";
 import { Chips, Empty, ErrorBox, Loading, Tabs } from "@/shared/ui/controls";
@@ -68,16 +68,12 @@ export function StudentDetailPage({ id }: { id: number }) {
 
   return (
     <div className="page stack gap20">
-      <PageHead title={`${s.name} 학생`} desc={[s.grade, s.className ?? "미배정"]} back={{ href: "/students", label: "학생 관리" }} />
+      <PageHead title={`${s.name} 학생`} back={{ href: "/students", label: "학생 관리" }} />
       <section className="card card-pad">
         <div className="row gap16 wrap">
-          <div className="avatar-l">{initial(s.name)}</div>
           <div className="stack gap4 grow">
-            <div className="row gap8 wrap">
-              <h2 className="h2-l">{s.name}</h2>
-              <span className="bdg tag">{s.grade}</span>
-            </div>
             <div className="row gap16 wrap small muted">
+              <span>{s.grade}</span>
               {s.classId ? (
                 <Link href={`/classes/${s.classId}`} className="link-b">
                   {s.className}
@@ -92,39 +88,10 @@ export function StudentDetailPage({ id }: { id: number }) {
             {s.memo && <p className="small muted">{s.memo}</p>}
           </div>
           <div className="row gap8 wrap">
-            <button type="button" className="btn btn-s" onClick={() => setTab("notes")}>
-              <Icon name="note" size="s" />
-              메모 작성
-            </button>
             <button type="button" className="btn btn-s" onClick={() => setEditing(true)}>
               <Icon name="edit" size="s" />
               정보 수정
             </button>
-          </div>
-        </div>
-        <div className="meta-grid">
-          <div className="meta">
-            <span className="meta-l">최근 시험 점수</span>
-            <span className="meta-v num">{score(s.recentScore)}</span>
-            <span className="xs muted ell">{recentExam?.name ?? "응시 기록 없음"}</span>
-          </div>
-          <div className="meta">
-            <span className="meta-l">평균 점수</span>
-            <span className="meta-v num">{score(s.avgScore)}</span>
-            <span className="xs muted">응시 {s.scores.length}회</span>
-          </div>
-          <div className="meta">
-            <span className="meta-l">직전 시험 대비</span>
-            <span className={`meta-v sm ${dirCls(d)}`}>{signed(d)}</span>
-            <span className="xs muted">단순 점수 변화</span>
-          </div>
-          <div className="meta">
-            <span className="meta-l">출석률</span>
-            <span className="meta-v num">{pct(s.attendance.rate)}</span>
-            <span className="xs muted meta-row">
-              <span>지각 {s.attendance.late}회</span>
-              <span>결석 {s.attendance.absent}회</span>
-            </span>
           </div>
         </div>
       </section>
@@ -138,6 +105,26 @@ export function StudentDetailPage({ id }: { id: number }) {
           { value: "notes", label: "상담 및 메모" },
         ]}
       />
+
+      {tab === "records" && (
+        <div className="meta-grid student-metrics">
+          <div className="meta">
+            <span className="meta-l">최근 시험 점수</span>
+            <span className="meta-v num">{score(s.recentScore)}</span>
+            <span className="xs muted ell">{recentExam?.name ?? "응시 기록 없음"}</span>
+          </div>
+          <div className="meta">
+            <span className="meta-l">평균 점수</span>
+            <span className="meta-v num">{score(s.avgScore)}</span>
+            <span className="xs muted">응시 {s.scores.length}회</span>
+          </div>
+          <div className="meta">
+            <span className="meta-l">직전 시험 대비</span>
+            <span className={`meta-v sm ${dirCls(d)}`}>{signed(d)}</span>
+
+          </div>
+        </div>
+      )}
 
       {tab === "records" && (
         <section className="card tbl-wrap">
@@ -157,7 +144,7 @@ export function StudentDetailPage({ id }: { id: number }) {
                 <span className="b ell">{x.name}</span>
                 <span className="muted small">{EXAM_TYPES[x.type].label}</span>
                 <span className="muted num">{dot(x.date)}</span>
-                <span className="b num">{x.status === "ABSENT" ? "미응시" : score(x.score)}</span>
+                <span className="b num">{score(x.score)}</span>
                 <span className="num muted">{score(x.classAvg)}</span>
                 <span className="num">{x.wrongNumbers.length ? `${x.wrongNumbers.length}개` : "—"}</span>
                 <span>
@@ -172,25 +159,13 @@ export function StudentDetailPage({ id }: { id: number }) {
 
       {tab === "attendance" && (
         <div className="stack gap20">
-          <div className="g g-4">
-            <div className="card mini">
-              <span className="xs muted">출석률</span>
-              <span className="mini-v num">{pct(s.attendance.rate)}</span>
-            </div>
-            <div className="card mini">
-              <span className="xs muted">출석</span>
-              <span className="mini-v num">{s.attendance.present}회</span>
-            </div>
-            <div className="card mini">
-              <span className="xs muted">지각</span>
-              <span className="mini-v num">{s.attendance.late}회</span>
-            </div>
-            <div className="card mini">
-              <span className="xs muted">결석</span>
-              <span className="mini-v num">{s.attendance.absent}회</span>
-            </div>
+          <div className="row gap16 wrap student-attendance-summary">
+            <span>누적 출석률 <strong>{pct(s.attendance.rate)}</strong></span>
+            <span>출석 {s.attendance.present}회</span>
+            <span>지각 {s.attendance.late}회</span>
+            <span>결석 {s.attendance.absent}회</span>
           </div>
-          <section className="card card-pad">
+          <section className="card card-pad student-calendar">
             <div className="card-h">
               <h3 className="card-t">{monthLabel(calMonth)} 출결</h3>
               <div className="row gap6">
@@ -212,13 +187,23 @@ export function StudentDetailPage({ id }: { id: number }) {
                 if (!date) return <div key={`b${i}`} className="cal-c blank" />;
                 const a = attByDate.get(date);
                 return (
-                  <div key={date} className={`cal-c${a ? "" : " off"}${date === today ? " today" : ""}`} title={a?.memo}>
+                  <div key={date} className={`cal-c${a ? "" : " off"}${date === today ? " today" : ""}`}>
                     <span className="cal-d">{Number(date.slice(8))}</span>
                     {a && <span className={`cal-s ${ATT_TONE[a.status]}`}>{ATT_LABEL[a.status]}</span>}
                   </div>
                 );
               })}
             </div>
+            {s.attendanceRecords.some((record) => record.date.startsWith(calMonth) && record.memo) && (
+              <details className="student-calendar-notes">
+                <summary>이달의 출결 비고</summary>
+                <ul>
+                  {s.attendanceRecords.filter((record) => record.date.startsWith(calMonth) && record.memo).map((record) => (
+                    <li key={record.date}><strong>{Number(record.date.slice(8))}일</strong> {record.memo}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </section>
         </div>
       )}
