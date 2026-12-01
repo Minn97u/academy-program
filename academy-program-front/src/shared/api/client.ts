@@ -13,12 +13,15 @@ export const errorMessage = (e: unknown, fallback: string) => (e instanceof ApiE
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+export async function request<T>(method: Method, path: string, body?: unknown, authorization?: string): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(authorization ? { Authorization: authorization } : {}),
+      },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {

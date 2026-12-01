@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { monthRange, toDate, toDateString } from '../../common/lib/date';
 import { PrismaService } from '../../prisma/prisma.service';
-import { CalendarAttendanceDto, ListAttendanceDto, UpsertAttendanceDto } from './dto/attendance.dto';
+import { CalendarAttendanceDto, ListAttendanceDto, UpdateAttendanceMemoDto, UpsertAttendanceDto } from './dto/attendance.dto';
 
 @Injectable()
 export class AttendanceService {
@@ -12,7 +12,10 @@ export class AttendanceService {
     const date = toDate(query.date);
     const dow = date.getUTCDay();
     const classes = await this.prisma.classRoom.findMany({
-      where: query.classId ? { id: query.classId } : { days: { has: dow } },
+      where: {
+        teacher: { settings: { some: { id: 1 } } },
+        ...(query.classId ? { id: query.classId } : { days: { has: dow } }),
+      },
       include: {
         students: { where: { enrolledAt: { lte: date } }, orderBy: { name: 'asc' } },
         attendances: { where: { date } },
@@ -39,7 +42,11 @@ export class AttendanceService {
   async calendar(query: CalendarAttendanceDto) {
     const rows = await this.prisma.attendance.groupBy({
       by: ['date'],
-      where: { classId: query.classId, date: monthRange(query.month) },
+      where: {
+        classId: query.classId,
+        class: { teacher: { settings: { some: { id: 1 } } } },
+        date: monthRange(query.month),
+      },
       _count: { _all: true },
       orderBy: { date: 'asc' },
     });
@@ -57,6 +64,20 @@ export class AttendanceService {
       update: { classId: dto.classId, status: dto.status, memo: dto.memo },
     });
     return { studentId: a.studentId, date: toDateString(a.date), status: a.status, memo: a.memo };
+  }
+
+  async updateMemo(dto: UpdateAttendanceMemoDto) {
+    const { count } = await this.prisma.attendance.updateMany({
+      where: {
+        studentId: dto.studentId,
+        date: toDate(dto.date),
+        classId: dto.classId,
+        class: { teacher: { settings: { some: { id: 1 } } } },
+      },
+      data: { memo: dto.memo },
+    });
+    if (!count) throw new NotFoundException('출결 기록이 없습니다.');
+    return { updated: true };
   }
 
   async remove(studentId: number, dateStr: string) {

@@ -14,6 +14,7 @@ export class ClassesService {
 
   async findAll() {
     const rows = await this.prisma.classRoom.findMany({
+      where: { teacher: { settings: { some: { id: 1 } } } },
       include: classInclude,
       orderBy: { id: 'asc' },
     });
