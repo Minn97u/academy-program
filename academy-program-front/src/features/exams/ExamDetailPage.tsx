@@ -10,6 +10,7 @@ import { EXAM_TYPES, examStatus, resultStatus, score } from "@/shared/lib/format
 import { useQuery } from "@/shared/lib/use-query";
 import type { ExamDetail } from "@/shared/types/models";
 import { Empty, ErrorBox, Loading, Tabs } from "@/shared/ui/controls";
+import { BrandIcon } from "@/shared/ui/BrandIcon";
 import { Icon } from "@/shared/ui/Icon";
 import { useToast } from "@/shared/ui/toast";
 
@@ -88,8 +89,8 @@ export function ExamDetailPage({ id }: { id: number }) {
         value={tab}
         onChange={setTab}
         options={[
-          { value: "entry", label: "성적 입력" },
-          { value: "results", label: "학생별 결과" },
+          { value: "entry", label: "성적 입력", icon: "math" },
+          { value: "results", label: "학생별 결과", icon: "analytics" },
         ]}
       />
 
@@ -273,7 +274,8 @@ function Editor({
         </div>
         <div className="field">
           <div className="row between">
-            <span className="lab">
+            <span className="lab row gap4">
+              <BrandIcon name="target" />
               틀린 문항 선택 <span className="muted">({draft.wrong.length}개)</span>
             </span>
             <button type="button" className="xs link-b" onClick={() => setWrong([])} disabled={draft.absent}>
@@ -349,7 +351,10 @@ function Results({ exam }: { exam: ExamDetail }) {
   const ranked = done.map((s) => ({ s, rank: done.findIndex((x) => x.result?.score === s.result?.score) + 1 }));
 
   return (
-    <section className="card tbl-wrap">
+    <section className="card tbl-wrap" aria-labelledby="exam-ranking">
+      <div className="card-h card-hp">
+        <h2 id="exam-ranking" className="card-t row gap6"><BrandIcon name="trophy" size={18} />학생별 순위</h2>
+      </div>
       <div className="th c-er">
         <span>순위</span>
         <span>학생 이름</span>

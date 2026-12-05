@@ -7,6 +7,7 @@ import { examStatus } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import { useToday } from "@/shared/lib/use-today";
 import { Empty, ErrorBox, Loading } from "@/shared/ui/controls";
+import { BrandIcon } from "@/shared/ui/BrandIcon";
 import { Icon } from "@/shared/ui/Icon";
 import { PageHead } from "@/shared/ui/PageHead";
 
@@ -45,8 +46,9 @@ function Dashboard({ today }: { today: string }) {
       <div className="home-grid">
         <section className="card home-section" aria-labelledby="today-classes">
           <div className="card-h card-hp">
-            <h2 id="today-classes" className="card-t">
-              오늘 수업 {classes.data && <span className="home-count num">{todayClasses.length}</span>}
+            <h2 id="today-classes" className="card-t row gap6">
+              <BrandIcon name="classes" size={18} />
+              <span>오늘 수업 {classes.data && <span className="home-count num">{todayClasses.length}</span>}</span>
             </h2>
             <Link href="/attendance" className="btn btn-g btn-sm">
               출결 관리 <Icon name="chevR" size="s" />
@@ -91,7 +93,7 @@ function Dashboard({ today }: { today: string }) {
 
         <section className="card home-section" aria-labelledby="recent-exams">
           <div className="card-h card-hp">
-            <h2 id="recent-exams" className="card-t">최근 시험</h2>
+            <h2 id="recent-exams" className="card-t row gap6"><BrandIcon name="test" size={18} />최근 시험</h2>
             <Link href="/exams" className="btn btn-g btn-sm">
               시험 목록 <Icon name="chevR" size="s" />
             </Link>

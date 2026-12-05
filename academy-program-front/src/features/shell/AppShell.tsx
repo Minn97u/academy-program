@@ -4,15 +4,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { SettingsProvider, useSettings } from "@/shared/lib/settings";
-import { Icon, type IconName } from "@/shared/ui/Icon";
+import { BrandIcon, type BrandIconName } from "@/shared/ui/BrandIcon";
+import { BrandLogo } from "@/shared/ui/BrandLogo";
+import { Icon } from "@/shared/ui/Icon";
 import { ToastProvider } from "@/shared/ui/toast";
 
-const NAV_ITEMS: { href: string; label: string; icon: IconName }[] = [
-  { href: "/", label: "홈", icon: "home" },
-  { href: "/attendance", label: "출결 관리", icon: "calcheck" },
-  { href: "/classes", label: "정규반 관리", icon: "layers" },
-  { href: "/students", label: "학생 관리", icon: "users" },
-  { href: "/exams", label: "시험 관리", icon: "file" },
+const NAV_ITEMS: { href: string; label: string; icon: BrandIconName }[] = [
+  { href: "/", label: "홈", icon: "dashboard" },
+  { href: "/attendance", label: "출결 관리", icon: "attendance" },
+  { href: "/classes", label: "정규반 관리", icon: "classes" },
+  { href: "/students", label: "학생 관리", icon: "students" },
+  { href: "/exams", label: "시험 관리", icon: "test" },
 ];
 
 type NavLinkProps = { href: string; title: string; onClick: () => void; children: React.ReactNode };
@@ -68,13 +70,13 @@ function Shell({ children }: { children: React.ReactNode }) {
         {mobileOpen && <button type="button" className="scrim" onClick={closeMobileMenu} tabIndex={-1} aria-label="메뉴 닫기" />}
         <aside ref={sidebar} id="app-sidebar" className={`sb${collapsed ? " collapsed" : ""}${mobileOpen ? " mopen" : ""}`}>
           <Link href="/" className="brand" onClick={() => setMobileOpen(false)} aria-label={academy}>
-            <span className="brand-mark"><Icon name="layers" /></span>
+            <BrandLogo variant="sidebar" label="" />
             <span className="brand-name ell">{academy}</span>
           </Link>
           <nav className="primary-nav" id="primary-nav" aria-label="주 메뉴">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.href} href={item.href} title={item.label} onClick={() => setMobileOpen(false)}>
-                <Icon name={item.icon} />
+                <BrandIcon name={item.icon} size={18} />
                 <span className="lbl">{item.label}</span>
               </NavLink>
             ))}
@@ -96,7 +98,10 @@ function Shell({ children }: { children: React.ReactNode }) {
             <button ref={menuTrigger} type="button" className="btn btn-s btn-icon" onClick={() => mobileOpen ? closeMobileMenu() : setMobileOpen(true)} aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={mobileOpen} aria-controls="app-sidebar">
               <Icon name="menu" />
             </button>
-            <span className="brand-name ell">{academy}</span>
+            <Link href="/" className="row gap8 header-brand">
+              <BrandLogo variant="compact" label="" />
+              <span className="brand-name ell">{academy}</span>
+            </Link>
           </header>
           <main className="content" onFocus={() => { if (mobileOpen) setMobileOpen(false); }}>{children}</main>
         </div>

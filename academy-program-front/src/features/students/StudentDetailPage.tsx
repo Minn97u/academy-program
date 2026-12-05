@@ -10,6 +10,7 @@ import { ATT_LABEL, EXAM_TYPES, NOTE_KINDS, delta, dirCls, pct, resultStatus, sc
 import { useQuery } from "@/shared/lib/use-query";
 import { useToday } from "@/shared/lib/use-today";
 import { Chips, Empty, ErrorBox, Loading, Tabs } from "@/shared/ui/controls";
+import { BrandIcon } from "@/shared/ui/BrandIcon";
 import { Icon } from "@/shared/ui/Icon";
 import { useToast } from "@/shared/ui/toast";
 import { StudentFormModal } from "./StudentFormModal";
@@ -100,8 +101,8 @@ export function StudentDetailPage({ id }: { id: number }) {
         value={tab}
         onChange={setTab}
         options={[
-          { value: "records", label: "시험 기록" },
-          { value: "attendance", label: "출결 기록" },
+          { value: "records", label: "시험 기록", icon: "analytics" },
+          { value: "attendance", label: "출결 기록", icon: "attendance" },
           { value: "notes", label: "상담 및 메모" },
         ]}
       />
@@ -119,7 +120,7 @@ export function StudentDetailPage({ id }: { id: number }) {
             <span className="xs muted">응시 {s.scores.length}회</span>
           </div>
           <div className="meta">
-            <span className="meta-l">직전 시험 대비</span>
+            <span className="meta-l row gap4"><BrandIcon name="growth" />직전 시험 대비</span>
             <span className={`meta-v sm ${dirCls(d)}`}>{signed(d)}</span>
 
           </div>
