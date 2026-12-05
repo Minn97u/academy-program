@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { BrandIcon, type BrandIconName } from "./BrandIcon";
 import { Icon } from "./Icon";
 
 export interface Option<T extends string | number> {
@@ -129,11 +130,12 @@ export function Seg<T extends string | number>({ value, options, onChange }: { v
   );
 }
 
-export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: Option<T>[]; onChange: (v: T) => void }) {
+export function Tabs<T extends string>({ value, options, onChange }: { value: T; options: (Option<T> & { icon?: BrandIconName })[]; onChange: (v: T) => void }) {
   return (
     <div className="tabs">
       {options.map((o) => (
         <button key={o.value} type="button" className={`tab${o.value === value ? " on" : ""}`} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          {o.icon && <BrandIcon name={o.icon} />}
           {o.label}
         </button>
       ))}

@@ -13,3 +13,63 @@
   border: 1px solid var(--c-border);
   border-radius: var(--radius-control);
 }
+
+.logoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(186px, 100%), 1fr));
+  gap: 12px;
+}
+
+.logoSample {
+  min-height: 150px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+}
+
+.logoSample img {
+  max-width: min(100%, 144px);
+}
+
+.loginSample img {
+  max-width: min(100%, 112px);
+}
+
+.iconLibrary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(236px, 100%), 1fr));
+  gap: 12px 16px;
+}
+
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.example > a {
+  width: auto;
+}
+
+.controlExamples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .controlExamples { display: grid; grid-template-columns: max-content max-content; }
+  .controlExamples > :nth-child(3) { grid-column: 1; }
+
+  .logoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logoSample { min-height: 108px; padding: 8px; }
+}

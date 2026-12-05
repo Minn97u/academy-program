@@ -95,9 +95,9 @@ export function ClassDetailPage({ id }: { id: number }) {
         value={tab}
         onChange={setTab}
         options={[
-          { value: "students", label: "학생 명단" },
-          { value: "exams", label: "시험" },
-          { value: "attendance", label: "출결" },
+          { value: "students", label: "학생 명단", icon: "students" },
+          { value: "exams", label: "시험", icon: "test" },
+          { value: "attendance", label: "출결", icon: "attendance" },
         ]}
       />
 
