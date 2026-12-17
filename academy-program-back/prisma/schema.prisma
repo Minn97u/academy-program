@@ -1,4 +1,5 @@
 // 학원 프로그램 DB 스키마. 선생님 → 정규반 → 학생 → 시험 결과/출결/메모 순으로 이어진다.
+// 시험에는 시험지 원본(ExamPaperFile)과 문항별 분석(ExamQuestion)이 붙는다.
 
 generator client {
   provider = "prisma-client-js"
@@ -19,11 +20,11 @@ model Setting {
 }
 
 model Teacher {
-  id        Int       @id @default(autoincrement())
+  id        Int         @id @default(autoincrement())
   name      String
   classes   ClassRoom[]
   settings  Setting[]
-  createdAt DateTime  @default(now()) @map("created_at")
+  createdAt DateTime    @default(now()) @map("created_at")
 
   @@map("teachers")
 }
@@ -48,15 +49,15 @@ model ClassRoom {
 }
 
 model Student {
-  id          Int          @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
   name        String
   grade       String
-  classId     Int?         @map("class_id")
-  class       ClassRoom?   @relation(fields: [classId], references: [id], onDelete: SetNull)
-  phone       String       @default("")
-  memo        String       @default("")
-  enrolledAt  DateTime     @default(now()) @map("enrolled_at") @db.Date
-  createdAt   DateTime     @default(now()) @map("created_at")
+  classId     Int?          @map("class_id")
+  class       ClassRoom?    @relation(fields: [classId], references: [id], onDelete: SetNull)
+  phone       String        @default("")
+  memo        String        @default("")
+  enrolledAt  DateTime      @default(now()) @map("enrolled_at") @db.Date
+  createdAt   DateTime      @default(now()) @map("created_at")
   results     ExamResult[]
   attendances Attendance[]
   notes       StudentNote[]
@@ -72,18 +73,76 @@ enum ExamType {
 }
 
 model Exam {
-  id            Int          @id @default(autoincrement())
+  id            Int             @id @default(autoincrement())
   name          String
-  type          ExamType     @default(ACADEMY)
-  classId       Int          @map("class_id")
-  class         ClassRoom    @relation(fields: [classId], references: [id], onDelete: Cascade)
-  date          DateTime     @db.Date
-  total         Int          @default(100)
-  questionCount Int          @default(20) @map("question_count")
-  createdAt     DateTime     @default(now()) @map("created_at")
+  type          ExamType        @default(ACADEMY)
+  classId       Int             @map("class_id")
+  class         ClassRoom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date          DateTime        @db.Date
+  total         Int             @default(100)
+  questionCount Int             @default(20) @map("question_count")
+  /// 시험지 분석 상태. 시험지를 올린 적이 없으면 null.
+  paperStatus   PaperStatus?    @map("paper_status")
+  /// paperStatus가 FAILED일 때 선생님에게 보여줄 실패 사유.
+  paperError    String          @default("") @map("paper_error")
+  createdAt     DateTime        @default(now()) @map("created_at")
   results       ExamResult[]
+  paperFiles    ExamPaperFile[]
+  questions     ExamQuestion[]
 
   @@map("exams")
+}
+
+enum PaperStatus {
+  ANALYZING
+  DONE
+  FAILED
+}
+
+/// 업로드한 시험지 원본(이미지 여러 장 또는 PDF). 본문은 UPLOAD_DIR/exams/{examId}/{storedName}에 둔다.
+model ExamPaperFile {
+  id         Int      @id @default(autoincrement())
+  examId     Int      @map("exam_id")
+  exam       Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  /// 업로드 순서(0부터). 분석할 때 이 순서로 페이지를 읽는다.
+  position   Int
+  name       String
+  mime       String
+  size       Int
+  storedName String   @map("stored_name")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([examId])
+  @@map("exam_paper_files")
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+/// 문항별 분석. number는 시험지 순서대로 1부터 매긴 번호로, ExamResult.wrongNumbers와 같은 번호 체계다.
+model ExamQuestion {
+  id         Int        @id @default(autoincrement())
+  examId     Int        @map("exam_id")
+  exam       Exam       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  number     Int
+  /// 시험지에 인쇄된 번호 표기 (예: "17", "서답형 2").
+  label      String
+  /// 단원 (예: "일차방정식").
+  unit       String
+  /// 문제 유형 (예: "일차방정식의 활용 (거리·속력·시간)").
+  type       String
+  summary    String     @default("")
+  difficulty Difficulty @default(MEDIUM)
+  /// 배점. 시험지에 없으면 null.
+  points     Float?
+  /// 틀렸을 때 보완할 학습 포인트.
+  remedy     String     @default("")
+
+  @@unique([examId, number])
+  @@map("exam_questions")
 }
 
 enum ResultStatus {
@@ -101,6 +160,8 @@ model ExamResult {
   status       ResultStatus @default(DONE)
   score        Int?
   wrongNumbers Int[]        @map("wrong_numbers")
+  /// 리포트에 실리는 선생님 종합 코멘트.
+  comment      String       @default("")
   updatedAt    DateTime     @updatedAt @map("updated_at")
 
   @@unique([examId, studentId])

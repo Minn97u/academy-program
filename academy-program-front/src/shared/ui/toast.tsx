@@ -1,32 +1,42 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Icon } from "./Icon";
-
-const ToastContext = createContext<(msg: string) => void>(() => {});
+import { toast } from "sonner";
+import { Toaster } from "./kit/sonner";
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [msg, setMsg] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const show = useCallback((m: string) => {
-    setMsg(m);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMsg(null), 2400);
-  }, []);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
   return (
-    <ToastContext.Provider value={show}>
+    <>
       {children}
-      {msg && (
-        <div className="toast" role="status">
-          <Icon name="check" />
-          {msg}
-        </div>
-      )}
-    </ToastContext.Provider>
+      <Toaster />
+    </>
   );
 }
 
-export const useToast = () => useContext(ToastContext);
+export interface ToastOptions {
+  tone?: "default" | "error";
+  action?: { label: string; onClick: () => void };
+}
+
+const ERROR_STYLE = {
+  "--normal-bg": "var(--c-error-bg)",
+  "--normal-text": "var(--c-error)",
+  "--normal-border": "var(--c-error-bg)",
+} as React.CSSProperties;
+
+const show = (message: string, options?: ToastOptions) => {
+  const action = options?.action;
+  const base = { action, duration: action ? 8000 : undefined };
+  if (options?.tone === "error") {
+    // role=alert 로 감싸 스크린리더에 즉시(assertive) 읽힌다.
+    toast.error(<span role="alert">{message}</span>, {
+      ...base,
+      style: ERROR_STYLE,
+      classNames: { actionButton: "!bg-(--c-error) !text-(--c-on-ink)" },
+    });
+    return;
+  }
+  toast(message, base);
+};
+
+/** 화면 아래에 잠깐 뜨는 알림을 띄우는 함수를 돌려준다. `tone: "error"`는 오류 알림, `action`은 되돌리기 같은 단추 하나. */
+export const useToast = () => show;

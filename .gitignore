@@ -1,3 +1,5 @@
 .gjc/
 .DS_Store
 .omc/
+.gemini/
+.impeccable/config.local.json

@@ -2,43 +2,89 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHead } from "@/shared/ui/PageHead";
 import { api, errorMessage } from "@/shared/api";
 import { dot } from "@/shared/lib/date";
-import { EXAM_TYPES, examStatus, resultStatus, score } from "@/shared/lib/format";
+import { EXAM_TYPES, examStatus, score } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import type { ExamDetail } from "@/shared/types/models";
-import { Empty, ErrorBox, Loading, Tabs } from "@/shared/ui/controls";
-import { BrandIcon } from "@/shared/ui/BrandIcon";
-import { Icon } from "@/shared/ui/Icon";
+import { ErrorBox, Loading, Tabs } from "@/shared/ui/controls";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { useToast } from "@/shared/ui/toast";
+import { ExamEntry, useExamEntry } from "./ExamEntry";
+import { ExamResults } from "./ExamResults";
+import { PaperPanel } from "./PaperPanel";
 
-type Tab = "entry" | "results";
-type Draft = { absent: boolean; score: string; wrong: number[] };
-type Participant = ExamDetail["students"][number];
+type Tab = "entry" | "results" | "paper";
 
-const parseWrong = (text: string, max: number) =>
-  Array.from(new Set(text.split(/[,\s]+/).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= max))).sort((a, b) => a - b);
+const PAPER_POLL_MS = 3000;
 
-export function ExamDetailPage({ id }: { id: number }) {
+export function ExamDetailPage({ id, initialTab }: { id: number; initialTab: Tab }) {
+  const { data: exam, error, stale, reload } = useQuery(() => api.exams.get(id), [id]);
+  const analyzing = exam?.paperStatus === "ANALYZING";
+
+  // 분석이 끝나면 헤더와 문항 수, 성적 입력 표가 어느 탭에서든 갱신되도록 분석 중에는 주기적으로 다시 읽는다.
+  useEffect(() => {
+    if (!analyzing) return;
+    const timer = setInterval(reload, PAPER_POLL_MS);
+    return () => clearInterval(timer);
+  }, [analyzing, reload]);
+
+  // 이미 불러온 화면은 다시 읽기에 실패해도 그대로 둔다. 입력 중인 성적이 화면과 함께 사라지지 않게 하려는 것이다.
+  if (error && (!exam || stale)) return <ErrorBox message={error} onRetry={reload} />;
+  if (!exam) return <Loading shape="detail" />;
+  return <ExamDetailBody key={exam.id} exam={exam} reload={reload} initialTab={initialTab} />;
+}
+
+function ExamDetailBody({ exam, reload, initialTab }: { exam: ExamDetail; reload: () => void; initialTab: Tab }) {
   const router = useRouter();
   const toast = useToast();
-  const { data: exam, error, reload } = useQuery(() => api.exams.get(id), [id]);
-  const [tab, setTab] = useState<Tab>("entry");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [paperDirty, setPaperDirty] = useState(false);
+  const entry = useExamEntry(exam, reload);
+  const unsaved = entry.dirtyCount;
 
-  if (error) return <ErrorBox message={error} />;
-  if (!exam) return <Loading />;
+  // 저장하지 않은 성적이 있으면 탭을 닫거나 새로고침할 때 브라우저가 한 번 더 묻는다. PaperPanel과 같은 방식.
+  useEffect(() => {
+    if (unsaved === 0) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsaved]);
 
   const st = examStatus(exam);
+  // 다시 분석하는 동안에는 예전 문항이 남아 있어도 진행 상태를 먼저 보여준다.
+  const paperBadge =
+    exam.paperStatus === "ANALYZING"
+      ? { tone: "t-warn", label: "시험지 분석 중" }
+      : exam.questions.length > 0
+        ? { tone: "t-ok", label: `문항 분석 ${exam.questions.length}문항` }
+        : exam.paperStatus === "FAILED"
+          ? { tone: "t-err", label: "분석 실패" }
+          : null;
+
+  const resultCount = exam.students.filter((s) => s.result).length;
+  const commentCount = exam.students.filter((s) => s.result?.hasComment).length;
+  const deleteItems = [
+    resultCount > 0 && `학생 ${resultCount}명의 입력된 성적이 함께 삭제돼요`,
+    commentCount > 0 && `리포트 종합 코멘트 ${commentCount}건도 함께 삭제돼요`,
+    exam.paperStatus !== null && "올린 시험지도 삭제돼요",
+    exam.questions.length > 0 && `문항 정보 ${exam.questions.length}개도 삭제돼요`,
+  ].filter((item): item is string => Boolean(item));
+
   const remove = async () => {
+    setDeleting(true);
     try {
-      await api.exams.remove(id);
+      await api.exams.remove(exam.id);
       toast(`'${exam.name}' 시험을 삭제했어요`);
       router.push("/exams");
     } catch (e) {
-      toast(errorMessage(e, "삭제에 실패했어요"));
+      setDeleting(false);
+      setConfirmDelete(false);
+      toast(errorMessage(e, "시험을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요."), { tone: "error" });
     }
   };
 
@@ -51,9 +97,10 @@ export function ExamDetailPage({ id }: { id: number }) {
             <div className="row gap8 wrap">
               <span className="bdg t-mute">{EXAM_TYPES[exam.type].label}</span>
               <span className={`bdg ${st.tone}`}>{st.label}</span>
+              {paperBadge && <span className={`bdg ${paperBadge.tone}`}>{paperBadge.label}</span>}
             </div>
             <div className="small muted row gap16 wrap">
-              <Link href={`/classes/${exam.classId}`} className="link-b">
+              <Link href={`/classes/${exam.classId}`} className="link">
                 {exam.className}
               </Link>
               <span>{dot(exam.date)}</span>
@@ -89,309 +136,41 @@ export function ExamDetailPage({ id }: { id: number }) {
         value={tab}
         onChange={setTab}
         options={[
-          { value: "entry", label: "성적 입력", icon: "math" },
-          { value: "results", label: "학생별 결과", icon: "analytics" },
+          { value: "entry", label: unsaved > 0 ? `성적 입력 · 미저장 ${unsaved}명` : "성적 입력" },
+          { value: "results", label: "학생별 결과" },
+          { value: "paper", label: paperDirty ? "문항 분석 · 수정 중" : "문항 분석" },
         ]}
       />
 
-      {exam.students.length === 0 && (
+      <section className="card card-pad" hidden={tab !== "paper"}>
+        <PaperPanel examId={exam.id} onChanged={reload} onDirtyChange={setPaperDirty} />
+      </section>
+      {tab !== "paper" && exam.students.length === 0 && (
         <div className="card empty">
           <p className="empty-t">응시 대상 학생이 없어요</p>
-          <p className="small muted">대상 반에 시험일 기준으로 등록된 학생이 없습니다.</p>
+          <p className="small muted">대상 정규반에 시험일 기준으로 등록된 학생이 없어요.</p>
         </div>
       )}
-      {exam.students.length > 0 && tab === "entry" && <Entry exam={exam} onSaved={reload} />}
-      {exam.students.length > 0 && tab === "results" && <Results exam={exam} />}
+      {exam.students.length > 0 && tab === "entry" && <ExamEntry exam={exam} entry={entry} />}
+      {exam.students.length > 0 && tab === "results" && <ExamResults exam={exam} />}
 
       <div className="row between wrap gap8" style={{ paddingTop: 8 }}>
         <span className="xs muted">시험을 삭제하면 입력된 학생 결과도 함께 삭제됩니다.</span>
-        {confirmDelete ? (
-          <div className="row gap6">
-            <button type="button" className="btn btn-g btn-sm" onClick={() => setConfirmDelete(false)}>
-              취소
-            </button>
-            <button type="button" className="btn btn-d btn-sm" onClick={remove}>
-              삭제 실행
-            </button>
-          </div>
-        ) : (
-          <button type="button" className="btn btn-d btn-sm" onClick={() => setConfirmDelete(true)}>
-            시험 삭제
-          </button>
-        )}
+        <button type="button" className="btn btn-d btn-sm" onClick={() => setConfirmDelete(true)}>
+          시험 삭제
+        </button>
       </div>
+      {confirmDelete && (
+        <ConfirmDialog
+          title={`'${exam.name}' 시험을 삭제할까요?`}
+          desc="삭제한 시험은 되돌릴 수 없어요."
+          items={deleteItems.length > 0 ? deleteItems : undefined}
+          confirmLabel="시험 삭제"
+          busy={deleting}
+          onConfirm={remove}
+          onClose={() => setConfirmDelete(false)}
+        />
+      )}
     </div>
-  );
-}
-
-/** 성적 입력: 왼쪽 학생 목록, 오른쪽 선택 학생 편집기. */
-function Entry({ exam, onSaved }: { exam: ExamDetail; onSaved: () => void }) {
-  const [idx, setIdx] = useState(0);
-  const pos = Math.min(idx, exam.students.length - 1);
-  const cur = exam.students[pos];
-
-  return (
-    <div className="entry">
-      <section className="card">
-        <div className="card-hp stack gap10">
-          <div>
-            <h3 className="card-t">학생 선택</h3>
-            <p className="card-s">행을 선택하면 오른쪽에서 입력할 수 있어요</p>
-          </div>
-        </div>
-        <div className="tbl-wrap">
-          <div className="th c-ent">
-            <span>학생 이름</span>
-            <span>점수</span>
-            <span>오답 문항</span>
-            <span>입력 상태</span>
-          </div>
-          {exam.students.map((s, i) => {
-            const rs = resultStatus(s.result?.status);
-            return (
-              <button key={s.id} type="button" className={`tr c-ent${i === pos ? " sel" : ""}`} onClick={() => setIdx(i)}>
-                <span className="b">{s.name}</span>
-                <span className="b num">{s.result?.status === "ABSENT" ? "—" : score(s.result?.score)}</span>
-                <span className="small muted ell">{s.result?.wrongNumbers.length ? s.result.wrongNumbers.join(", ") : "—"}</span>
-                <span>
-                  <span className={`bdg ${rs.tone}`}>{rs.label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 학생이나 저장된 결과가 바뀌면 key가 바뀌어 입력창이 초기화된다. */}
-      <Editor
-        key={`${cur.id}:${cur.result?.updatedAt ?? ""}`}
-        exam={exam}
-        student={cur}
-        pos={pos}
-        onMove={setIdx}
-        onSaved={onSaved}
-      />
-    </div>
-  );
-}
-
-function Editor({
-  exam,
-  student: cur,
-  pos,
-  onMove,
-  onSaved,
-}: {
-  exam: ExamDetail;
-  student: Participant;
-  pos: number;
-  onMove: (i: number) => void;
-  onSaved: () => void;
-}) {
-  const toast = useToast();
-  const saved = cur.result;
-  const [draft, setDraft] = useState<Draft>({
-    absent: saved?.status === "ABSENT",
-    score: saved?.score == null ? "" : String(saved.score),
-    wrong: saved?.wrongNumbers ?? [],
-  });
-  const [wrongText, setWrongText] = useState((saved?.wrongNumbers ?? []).join(", "));
-  const [err, setErr] = useState("");
-  const last = exam.students.length - 1;
-
-  const setWrong = (wrong: number[]) => {
-    setDraft((d) => ({ ...d, wrong }));
-    setWrongText(wrong.join(", "));
-  };
-  const toggle = (n: number) => setWrong(draft.wrong.includes(n) ? draft.wrong.filter((x) => x !== n) : [...draft.wrong, n].sort((a, b) => a - b));
-
-  const save = async (next: boolean) => {
-    const n = Number(draft.score);
-    if (!draft.absent && (draft.score === "" || !Number.isFinite(n))) return setErr("점수를 입력하세요.");
-    if (!draft.absent && (n < 0 || n > exam.total)) return setErr(`점수는 0~${exam.total}점 사이여야 합니다.`);
-    // 직접 입력란은 blur 때만 draft.wrong에 반영되므로, Enter로 바로 저장할 때를 위해 입력란 값을 기준으로 삼는다.
-    const wrongNumbers = parseWrong(wrongText, exam.questionCount);
-    try {
-      await api.exams.saveResult(exam.id, cur.id, draft.absent ? { status: "ABSENT" } : { status: "DONE", score: n, wrongNumbers });
-      toast(`${cur.name} 결과를 저장했어요`);
-      onSaved();
-      if (next && pos < last) onMove(pos + 1);
-    } catch (e) {
-      setErr(errorMessage(e, "저장에 실패했어요"));
-    }
-  };
-  const clear = async () => {
-    if (!saved) return;
-    try {
-      await api.exams.removeResult(exam.id, cur.id);
-      toast("입력을 지웠어요");
-    } catch (e) {
-      toast(errorMessage(e, "입력을 지우지 못했어요"));
-    }
-    onSaved();
-  };
-  const onKey = (e: React.KeyboardEvent) => e.key === "Enter" && save(true);
-
-  return (
-      <section className="card card-pad stack gap16 editor">
-        <div className="row between gap8">
-          <div>
-            <span className="xs muted num">
-              {pos + 1} / {exam.students.length}
-            </span>
-            <h3 className="h2">{cur.name}</h3>
-          </div>
-          <div className="row gap6">
-            <button type="button" className="btn btn-s btn-sm btn-icon" onClick={() => onMove(pos - 1)} disabled={pos === 0} aria-label="이전 학생">
-              <Icon name="chevL" size="s" />
-            </button>
-            <button type="button" className="btn btn-s btn-sm btn-icon" onClick={() => onMove(pos + 1)} disabled={pos === last} aria-label="다음 학생">
-              <Icon name="chevR" size="s" />
-            </button>
-          </div>
-        </div>
-        <div className="field">
-          <div className="row between">
-            <label className="lab" htmlFor="score-inp">
-              점수 <span className="muted">/ {exam.total}점</span>
-            </label>
-            <button type="button" className="xs link-b" onClick={() => setDraft({ ...draft, absent: !draft.absent })}>
-              {draft.absent ? "응시로 변경" : "미응시 처리"}
-            </button>
-          </div>
-          <input
-            id="score-inp"
-            className="inp score-inp"
-            type="number"
-            inputMode="numeric"
-            placeholder={draft.absent ? "미응시" : "점수 입력"}
-            value={draft.absent ? "" : draft.score}
-            onChange={(e) => setDraft({ ...draft, score: e.target.value })}
-            onKeyDown={onKey}
-            disabled={draft.absent}
-          />
-          {err && <span className="err-t">{err}</span>}
-        </div>
-        <div className="field">
-          <div className="row between">
-            <span className="lab row gap4">
-              <BrandIcon name="target" />
-              틀린 문항 선택 <span className="muted">({draft.wrong.length}개)</span>
-            </span>
-            <button type="button" className="xs link-b" onClick={() => setWrong([])} disabled={draft.absent}>
-              선택 해제
-            </button>
-          </div>
-          <div className="qgrid">
-            {Array.from({ length: exam.questionCount }, (_, i) => i + 1).map((n) => (
-              <button
-                key={n}
-                type="button"
-                className={`qb${draft.wrong.includes(n) ? " on" : ""}`}
-                onClick={() => toggle(n)}
-                aria-label={`${n}번 문항`}
-                aria-pressed={draft.wrong.includes(n)}
-                disabled={draft.absent}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="field">
-          <label className="lab" htmlFor="wrong-inp">
-            직접 입력
-          </label>
-          <input
-            id="wrong-inp"
-            className="inp"
-            placeholder="예: 3, 7, 12, 18"
-            value={wrongText}
-            onChange={(e) => setWrongText(e.target.value)}
-            onBlur={() => setWrong(parseWrong(wrongText, exam.questionCount))}
-            onKeyDown={onKey}
-            disabled={draft.absent}
-          />
-        </div>
-        <div className="row between gap8 wrap" style={{ borderTop: "1px solid var(--c-line)", paddingTop: 14 }}>
-          <span className="xs muted row gap6">
-            {saved ? (
-              <>
-                <Icon name="check" size="s" />
-                저장됨
-                <button type="button" className="link-b" onClick={clear}>
-                  입력 지우기
-                </button>
-              </>
-            ) : (
-              "아직 저장되지 않았어요"
-            )}
-          </span>
-          <div className="row gap6">
-            <button type="button" className="btn btn-s" onClick={() => save(false)}>
-              저장
-            </button>
-            <button type="button" className="btn btn-p" onClick={() => save(true)}>
-              저장 후 다음 학생
-            </button>
-          </div>
-        </div>
-        <p className="xs muted">Enter 키로 저장 후 다음 학생으로 이동합니다.</p>
-      </section>
-  );
-}
-
-/** 학생별 결과: 점수 순 랭킹 표. */
-function Results({ exam }: { exam: ExamDetail }) {
-  const done = exam.students.filter((s) => s.result?.status === "DONE" && s.result.score != null).sort((a, b) => (b.result?.score ?? 0) - (a.result?.score ?? 0));
-  const rest = exam.students.filter((s) => !done.includes(s));
-  if (done.length === 0) return <Empty title="입력된 결과가 없어요" desc="성적 입력 탭에서 학생별 점수를 먼저 입력하세요." />;
-
-  // 동점은 같은 순위(1, 1, 3 방식).
-  const ranked = done.map((s) => ({ s, rank: done.findIndex((x) => x.result?.score === s.result?.score) + 1 }));
-
-  return (
-    <section className="card tbl-wrap" aria-labelledby="exam-ranking">
-      <div className="card-h card-hp">
-        <h2 id="exam-ranking" className="card-t row gap6"><BrandIcon name="trophy" size={18} />학생별 순위</h2>
-      </div>
-      <div className="th c-er">
-        <span>순위</span>
-        <span>학생 이름</span>
-        <span>시험 점수</span>
-        <span>반 평균 대비</span>
-        <span>오답 문항 수</span>
-      </div>
-      {ranked.map(({ s, rank }) => {
-        const sc = s.result?.score ?? 0;
-        const d = exam.avgScore == null ? null : Math.round((sc - exam.avgScore) * 10) / 10;
-        return (
-          <Link key={s.id} href={`/students/${s.id}`} className="tr c-er">
-            <span className="rank-n">{rank}위</span>
-            <span className="b">{s.name}</span>
-            <span className="b num">{sc}점</span>
-            <span className={`delta ${d == null || d === 0 ? "flat" : d > 0 ? "up" : "down"}`}>{d == null ? "—" : `${d > 0 ? "+" : ""}${d}점`}</span>
-            <span className="small num">{s.result?.wrongNumbers.length ? `${s.result.wrongNumbers.length}개` : "—"}</span>
-          </Link>
-        );
-      })}
-      {rest.map((s) => {
-        const rs = resultStatus(s.result?.status);
-        return (
-          <Link key={s.id} href={`/students/${s.id}`} className="tr c-er">
-            <span className="rank-n">—</span>
-            <span className="b">{s.name}</span>
-            <span>
-              <span className={`bdg ${rs.tone}`}>{rs.label}</span>
-            </span>
-            <span className="muted">—</span>
-            <span className="muted">—</span>
-          </Link>
-        );
-      })}
-      <p className="xs muted" style={{ padding: "12px 20px 16px" }}>
-        동점은 같은 순위로 표시되며, 성적을 입력하지 않았거나 응시하지 않은 학생은 순위에서 제외됩니다.
-      </p>
-    </section>
   );
 }

@@ -25,11 +25,6 @@
   overflow-wrap: anywhere;
 }
 
-.name a:hover, .tableName a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
 .grade {
   display: inline-flex;
   padding: 2px 7px;
@@ -94,82 +89,27 @@
   border-top: 1px solid var(--c-line);
 }
 
-.attendance {
-  background: var(--c-primary-subtle);
-  color: var(--c-primary-ink);
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
 }
 
-.attendance:hover {
-  background: var(--c-selection);
-}
-
-.tableWidth {
-  width: 100%;
-  max-width: 920px;
-}
-
-.tableScroll {
-  overflow-x: auto;
-}
-
-.tableScroll:focus-visible {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
-}
-
-.table {
-  width: 100%;
-  min-width: 690px;
-  table-layout: fixed;
-  border-collapse: collapse;
-}
-
-.table th, .table td {
-  padding: 9px 14px;
-  text-align: left;
-  vertical-align: middle;
-  border-bottom: 1px solid var(--c-line);
-}
-
-.table thead th {
-  background: var(--c-sidebar);
-  color: var(--c-text-2);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.gradeColumn { width: 72px; }
-.scheduleColumn { width: 204px; }
-.countColumn { width: 86px; }
-.actionColumn { width: 112px; }
-
-.tableName a {
-  font-weight: 650;
-  overflow-wrap: anywhere;
-}
-
-.tableSchedule {
-  display: grid;
-  grid-template-columns: 78px 1fr;
-  align-items: baseline;
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  font-size: 13px;
 }
 
-.tableSchedule > :first-child {
-  color: var(--c-text-2);
-  overflow-wrap: anywhere;
-}
-
-.tableSchedule > :last-child {
+.rowActions a, .actions a {
   white-space: nowrap;
 }
 
-.table .number, .table .tableAction {
-  text-align: center;
-  white-space: nowrap;
+@media (max-width: 760px) {
+  .rowActions a, .actions a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }

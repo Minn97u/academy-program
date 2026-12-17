@@ -1,175 +1,316 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { PageHead } from "@/shared/ui/PageHead";
-import { api, ApiError } from "@/shared/api";
+import { api, errorMessage } from "@/shared/api";
 import { dot } from "@/shared/lib/date";
 import { EXAM_TYPES } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import { useToday } from "@/shared/lib/use-today";
-import type { Exam, ExamInput, ExamType } from "@/shared/types/models";
-import { Dropdown, Loading } from "@/shared/ui/controls";
+import type { ExamInput } from "@/shared/types/models";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ErrorBox, Loading } from "@/shared/ui/controls";
+import { focusFirstInvalid } from "@/shared/ui/Field";
 import { Icon } from "@/shared/ui/Icon";
+import { useToast } from "@/shared/ui/toast";
+import { ExamFields, ExamFormModal, validateExam, type ExamErrors } from "./ExamFormModal";
+import { PaperPanel } from "./PaperPanel";
 
-const STEPS = ["기본 정보", "등록 완료"];
+const STEPS = ["기본 정보", "시험지 분석 (선택)", "완료"];
 
-/** 시험 등록. 목업의 2단계(시험 자료 업로드)는 AI 분석용이므로 제외했다. */
-export function ExamNewPage({ classId }: { classId?: number }) {
+/** 시험 등록: 기본 정보 → 시험지 분석(선택) → 완료. 진행 단계는 URL(`?exam=<id>`, `&done=1`)이 정한다. */
+export function ExamNewPage({ classId, examId, done }: { classId?: number; examId?: number; done: boolean }) {
   const today = useToday();
-  return today ? <Wizard classId={classId} today={today} /> : <Loading />;
+  if (examId) return <Created examId={examId} done={done} />;
+  return today ? <Wizard classId={classId} today={today} /> : <Loading shape="form" />;
+}
+
+const initialForm = (classId: number | undefined, today: string): ExamInput => ({ name: "", type: "ACADEMY", classId: classId ?? 0, date: today, total: 100, questionCount: 20 });
+
+function Stepper({ step }: { step: number }) {
+  return (
+    <div className="stepper">
+      {STEPS.map((label, i) => (
+        <div key={label} className="row gap8">
+          <div className={`step${i === step ? " on" : i < step ? " done" : ""}`} aria-current={i === step ? "step" : undefined}>
+            <span className="step-n">{i + 1}</span>
+            {label}
+          </div>
+          {i < STEPS.length - 1 && <span className="step-line" />}
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function Wizard({ classId, today }: { classId?: number; today: string }) {
+  const router = useRouter();
   const classes = useQuery(() => api.classes.list(), []);
-  const [form, setForm] = useState<ExamInput>({ name: "", type: "ACADEMY", classId: classId ?? 0, date: today, total: 100, questionCount: 20 });
-  const [err, setErr] = useState<Partial<Record<keyof ExamInput, string>> & { submit?: string }>({});
-  const [created, setCreated] = useState<Exam | null>(null);
+  const [form, setForm] = useState<ExamInput>(() => initialForm(classId, today));
+  const [err, setErr] = useState<ExamErrors>({});
+  const [submitErr, setSubmitErr] = useState("");
   const [saving, setSaving] = useState(false);
-  const set = <K extends keyof ExamInput>(k: K, v: ExamInput[K]) => setForm((f) => ({ ...f, [k]: v }));
+  const bodyRef = useRef<HTMLElement>(null);
+  const set = <K extends keyof ExamInput>(k: K, v: ExamInput[K]) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setErr((e) => (e[k] ? { ...e, [k]: undefined } : e));
+    setSubmitErr("");
+  };
 
   const submit = async () => {
-    const e: typeof err = {};
-    if (!form.name.trim()) e.name = "시험명을 입력하세요.";
-    if (!form.classId) e.classId = "대상 반을 선택하세요.";
-    if (!form.date) e.date = "시험 날짜를 입력하세요.";
-    if (!(form.total >= 1)) e.total = "총점은 1 이상이어야 합니다.";
-    if (!(form.questionCount >= 1)) e.questionCount = "문항 수는 1 이상이어야 합니다.";
+    if (saving) return;
+    const e = validateExam(form);
     setErr(e);
-    if (Object.keys(e).length) return;
+    if (Object.values(e).some(Boolean)) {
+      requestAnimationFrame(() => focusFirstInvalid(bodyRef.current));
+      return;
+    }
     setSaving(true);
+    setSubmitErr("");
     try {
-      setCreated(await api.exams.create({ ...form, name: form.name.trim() }));
+      const created = await api.exams.create({ ...form, name: form.name.trim() });
+      setForm(initialForm(classId, today));
+      router.replace(`/exams/new?exam=${created.id}`);
     } catch (x) {
-      setErr({ submit: x instanceof ApiError ? x.message : "등록에 실패했어요" });
+      setSubmitErr(errorMessage(x, "시험을 등록하지 못했어요. 잠시 뒤 다시 시도해 주세요."));
     } finally {
+      // 이 화면은 숨겨진 채 보존될 수 있으므로, 성공했을 때도 버튼을 다시 쓸 수 있게 돌려놓는다.
       setSaving(false);
     }
   };
 
-  const step = created ? 1 : 0;
-  const cls = classes.data?.find((c) => c.id === form.classId);
-
   return (
-    <div className="page stack gap20" style={{ maxWidth: 920, margin: "0 auto", width: "100%" }}>
-      <PageHead title="시험 등록" desc="기본 정보를 입력하면 바로 성적을 입력할 수 있어요." back={{ href: "/exams", label: "시험 관리" }} />
-      <div className="stepper">
-        {STEPS.map((label, i) => (
-          <div key={label} className="row gap8">
-            <div className={`step${i === step ? " on" : i < step ? " done" : ""}`}>
-              <span className="step-n">{i + 1}</span>
-              {label}
-            </div>
-            {i < STEPS.length - 1 && <span className="step-line" />}
-          </div>
-        ))}
+    <div className="page stack gap20">
+      <PageHead title="시험 등록" desc="기본 정보를 입력하고, 시험지를 올리면 AI가 문항을 분석해요." back={{ href: "/exams", label: "시험 관리" }} />
+      <Stepper step={0} />
+      <section ref={bodyRef} className="card card-pad stack gap20">
+        <div>
+          <h2 className="h2">기본 정보</h2>
+          <p className="card-s">시험명과 대상 정규반, 총점과 문항 수를 입력하세요.</p>
+        </div>
+        <ExamFields
+          prefix="wz"
+          form={form}
+          set={set}
+          err={err}
+          classOptions={(classes.data ?? []).map((c) => ({ value: c.id, label: c.name }))}
+          questionCountHint="시험지를 분석하면 문항 수는 분석 결과로 맞춰져요."
+        />
+      </section>
+      <div className="row between wrap gap12">
+        <Link href="/exams" className="btn btn-g">
+          취소
+        </Link>
+        <div className="row gap12 wrap" style={{ justifyContent: "flex-end" }}>
+          <p className="small muted" style={{ maxWidth: "36ch" }}>
+            이 버튼을 누르면 시험이 바로 등록돼요. 시험지 분석은 건너뛰어도 돼요.
+          </p>
+          <button type="button" className="btn btn-p" onClick={submit} disabled={saving}>
+            {saving ? "등록 중…" : "시험 등록하고 다음"}
+            <Icon name="chevR" size="s" />
+          </button>
+        </div>
       </div>
-
-      {!created && (
-        <>
-          <section className="card card-pad stack gap20">
-            <div>
-              <h3 className="h2">기본 정보</h3>
-              <p className="card-s">시험명과 대상 반, 총점과 문항 수를 입력하세요.</p>
-            </div>
-            <div className="field">
-              <label className="lab" htmlFor="wz-name">
-                시험명
-              </label>
-              <input id="wz-name" className="inp" placeholder="예: 11월 3주차 정기 테스트" value={form.name} onChange={(e) => set("name", e.target.value)} />
-              {err.name && <span className="err-t">{err.name}</span>}
-            </div>
-            <div className="field">
-              <span className="lab">시험 유형</span>
-              <div className="g" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(190px, 100%), 1fr))", gap: 10 }}>
-                {(Object.keys(EXAM_TYPES) as ExamType[]).map((t) => (
-                  <button key={t} type="button" className={`tcard${form.type === t ? " on" : ""}`} onClick={() => set("type", t)}>
-                    <span className="b">{EXAM_TYPES[t].label}</span>
-                    <span className="xs muted">{EXAM_TYPES[t].desc}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="g" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(200px, 100%), 1fr))", gap: 16 }}>
-              <div className="field">
-                <span className="lab">대상 반</span>
-                <Dropdown full value={form.classId} onChange={(v) => set("classId", v)} options={[{ value: 0, label: "반 선택" }, ...(classes.data ?? []).map((c) => ({ value: c.id, label: c.name }))]} />
-                {err.classId && <span className="err-t">{err.classId}</span>}
-              </div>
-              <div className="field">
-                <label className="lab" htmlFor="wz-date">
-                  시험 날짜
-                </label>
-                <input id="wz-date" className="inp" type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
-                {err.date && <span className="err-t">{err.date}</span>}
-              </div>
-              <div className="field">
-                <label className="lab" htmlFor="wz-total">
-                  총점
-                </label>
-                <input id="wz-total" className="inp" type="number" min={1} value={form.total} onChange={(e) => set("total", Number(e.target.value))} />
-                {err.total && <span className="err-t">{err.total}</span>}
-              </div>
-              <div className="field">
-                <label className="lab" htmlFor="wz-q">
-                  문항 수
-                </label>
-                <input id="wz-q" className="inp" type="number" min={1} value={form.questionCount} onChange={(e) => set("questionCount", Number(e.target.value))} />
-                {err.questionCount && <span className="err-t">{err.questionCount}</span>}
-              </div>
-            </div>
-            {err.submit && <span className="err-t">{err.submit}</span>}
-          </section>
-          <div className="row between">
-            <Link href="/exams" className="btn btn-g">
-              취소
-            </Link>
-            <button type="button" className="btn btn-p" onClick={submit} disabled={saving}>
-              시험 등록
-              <Icon name="chevR" size="s" />
-            </button>
-          </div>
-        </>
+      {submitErr && (
+        <p className="err-t" role="alert" style={{ textAlign: "right" }}>
+          {submitErr}
+        </p>
       )}
+    </div>
+  );
+}
 
-      {created && (
-        <section className="card card-pad stack gap20" style={{ alignItems: "center", textAlign: "center" }}>
-          <span className="done-ic">
-            <Icon name="check" size="l" />
-          </span>
-          <div>
-            <h3 className="h2">시험이 등록되었어요!</h3>
-            <p className="small muted" style={{ marginTop: 4 }}>
-              이제 학생별 점수와 오답 문항을 입력할 차례예요.
-            </p>
-          </div>
-          <div className="stack" style={{ width: "min(480px, 100%)", textAlign: "left", border: "1px solid var(--c-line)", borderRadius: 14, padding: "6px 18px" }}>
-            {[
-              ["시험명", created.name],
-              ["시험 유형", EXAM_TYPES[created.type].label],
-              ["대상 반", cls?.name ?? created.className],
-              ["시험 날짜", dot(created.date)],
-              ["총점 / 문항 수", `${created.total}점 / ${created.questionCount}문항`],
-              ["응시 대상", `${created.participantCount}명`],
-            ].map(([k, v]) => (
-              <div key={k} className="row between gap12 small" style={{ padding: "10px 0", borderBottom: "1px solid var(--c-line)" }}>
-                <span className="muted">{k}</span>
-                <span className="b" style={{ textAlign: "right" }}>
-                  {v}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="row gap8 wrap" style={{ justifyContent: "center" }}>
-            <Link href={`/exams/${created.id}`} className="btn btn-p">
-              성적 입력하기
-            </Link>
-            <Link href="/exams" className="btn btn-g">
-              시험 목록으로
-            </Link>
+/** 등록된 시험의 2단계(시험지 분석)와 3단계(완료). 시험 정보는 URL의 시험 번호로 읽는다. */
+function Created({ examId, done }: { examId: number; done: boolean }) {
+  const router = useRouter();
+  const toast = useToast();
+  const classes = useQuery(() => api.classes.list(), []);
+  const { data: exam, error, reload } = useQuery(() => api.exams.get(examId), [examId]);
+  const [dirty, setDirty] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [removing, setRemoving] = useState(false);
+
+  const header = (step: number) => (
+    <>
+      <PageHead title="시험 등록" desc="기본 정보를 입력하고, 시험지를 올리면 AI가 문항을 분석해요." back={{ href: "/exams", label: "시험 관리" }} />
+      <Stepper step={step} />
+    </>
+  );
+
+  if (error)
+    return (
+      <div className="page stack gap20">
+        {header(done ? 2 : 1)}
+        <ErrorBox message={error} onRetry={reload} />
+        <div>
+          <Link href="/exams/new" className="btn btn-s">
+            시험 등록으로 돌아가기
+          </Link>
+        </div>
+      </div>
+    );
+  if (!exam) return <Loading shape="form" />;
+
+  const analyzing = exam.paperStatus === "ANALYZING";
+  const hasQuestions = exam.questions.length > 0;
+  const paperSummary = analyzing
+    ? "분석 중 (시험 화면에서 확인할 수 있어요)"
+    : hasQuestions
+      ? `${exam.questions.length}문항 등록됨`
+      : exam.paperStatus === "FAILED"
+        ? "분석 실패"
+        : "미등록";
+  const cls = classes.data?.find((c) => c.id === exam.classId);
+
+  const toDone = () => {
+    setConfirmLeave(false);
+    reload();
+    router.replace(`/exams/new?exam=${exam.id}&done=1`);
+  };
+  const forward = () => (dirty ? setConfirmLeave(true) : toDone());
+  const onDirtyChange = (d: boolean) => {
+    setDirty(d);
+    if (!d) setConfirmLeave(false);
+  };
+
+  const cancelItems = [
+    "시험 기본 정보",
+    ...(exam.paperStatus !== null ? ["업로드한 시험지 파일"] : []),
+    ...(hasQuestions ? [`분석된 문항 ${exam.questions.length}개`] : []),
+    ...(exam.enteredCount > 0 ? [`입력한 성적 ${exam.enteredCount}건`] : []),
+  ];
+  const cancelRegistration = async () => {
+    setRemoving(true);
+    try {
+      await api.exams.remove(exam.id);
+      toast(`'${exam.name}' 시험을 삭제했어요`);
+      router.replace("/exams");
+    } catch (x) {
+      toast(errorMessage(x, "시험을 삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요."), { tone: "error" });
+    } finally {
+      setRemoving(false);
+      setCancelling(false);
+    }
+  };
+
+  if (!done)
+    return (
+      <div className="page stack gap20">
+        {header(1)}
+        <section className="card card-pad stack gap12" aria-label="등록된 시험 정보">
+          <div className="row between wrap gap12">
+            <div className="min-w-0">
+              <h2 className="h2">{`'${exam.name}' 시험이 등록됐어요`}</h2>
+              <p className="small muted" style={{ marginTop: 4 }}>
+                {[cls?.name ?? exam.className, dot(exam.date), `${exam.total}점`, `${exam.questionCount}문항`].join(" · ")}
+              </p>
+            </div>
+            <div className="row gap8 wrap">
+              <button type="button" className="btn btn-s btn-sm" onClick={() => setEditing(true)}>
+                기본 정보 수정
+              </button>
+              <button type="button" className="btn btn-g btn-sm" onClick={() => setCancelling(true)}>
+                등록 취소
+              </button>
+            </div>
           </div>
         </section>
-      )}
+        <section className="card card-pad stack gap20">
+          <div>
+            <h2 className="h2">시험지 분석 (선택)</h2>
+            <p className="card-s">시험지를 올리면 AI가 문항별 단원과 유형을 분석해요. 나중에 시험 화면의 문항 분석 탭에서 해도 돼요.</p>
+          </div>
+          <PaperPanel examId={exam.id} onChanged={reload} onDirtyChange={onDirtyChange} />
+        </section>
+        {confirmLeave && (
+          <div className="notice n-info row between wrap gap8" role="alert">
+            <span>저장하지 않은 문항 수정이 있어요. 저장하지 않고 넘어가면 사라져요.</span>
+            <div className="row gap6">
+              <button type="button" className="btn btn-g btn-sm" onClick={() => setConfirmLeave(false)}>
+                돌아가기
+              </button>
+              <button type="button" className="btn btn-d btn-sm" onClick={toDone}>
+                저장하지 않고 다음
+              </button>
+            </div>
+          </div>
+        )}
+        <div className="row between">
+          <span />
+          <button type="button" className="btn btn-p" onClick={forward}>
+            {!hasQuestions && !analyzing ? "건너뛰기" : "다음"}
+            <Icon name="chevR" size="s" />
+          </button>
+        </div>
+        {editing && (
+          <ExamFormModal
+            exam={exam}
+            onClose={() => setEditing(false)}
+            onSaved={() => {
+              setEditing(false);
+              toast("시험 기본 정보를 저장했어요");
+              reload();
+            }}
+          />
+        )}
+        {cancelling && (
+          <ConfirmDialog
+            title={`'${exam.name}' 시험을 삭제할까요?`}
+            desc="등록을 취소하면 이 시험이 시험 목록에서 사라지고, 되돌릴 수 없어요."
+            items={cancelItems}
+            confirmLabel="시험 삭제"
+            busy={removing}
+            onConfirm={cancelRegistration}
+            onClose={() => setCancelling(false)}
+          />
+        )}
+      </div>
+    );
+
+  return (
+    <div className="page stack gap20">
+      {header(2)}
+      <section className="card card-pad stack gap20" style={{ alignItems: "center", textAlign: "center" }}>
+        <span className="done-ic">
+          <Icon name="check" size="l" />
+        </span>
+        <div>
+          <h2 className="h2">시험이 등록되었어요!</h2>
+          <p className="small muted" style={{ marginTop: 4 }}>
+            이제 학생별 점수와 오답 문항을 입력할 차례예요.
+          </p>
+        </div>
+        <div className="stack" style={{ width: "min(480px, 100%)", textAlign: "left", border: "1px solid var(--c-line)", borderRadius: 14, padding: "6px 18px" }}>
+          {[
+            ["시험명", exam.name],
+            ["시험 유형", EXAM_TYPES[exam.type].label],
+            ["대상 정규반", cls?.name ?? exam.className],
+            ["시험 날짜", dot(exam.date)],
+            ["총점 / 문항 수", `${exam.total}점 / ${exam.questionCount}문항`],
+            ["문항 분석", paperSummary],
+            ["응시 대상", `${exam.participantCount}명`],
+          ].map(([k, v]) => (
+            <div key={k} className="row between gap12 small" style={{ padding: "10px 0", borderBottom: "1px solid var(--c-line)" }}>
+              <span className="muted">{k}</span>
+              <span className="b" style={{ textAlign: "right" }}>
+                {v}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="row gap8 wrap" style={{ justifyContent: "center" }}>
+          <Link href={`/exams/${exam.id}`} className="btn btn-p">
+            성적 입력하기
+          </Link>
+          <Link href="/exams" className="btn btn-g">
+            시험 목록으로
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

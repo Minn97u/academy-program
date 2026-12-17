@@ -13,17 +13,26 @@ export const errorMessage = (e: unknown, fallback: string) => (e instanceof ApiE
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function request<T>(method: Method, path: string, body?: unknown, authorization?: string): Promise<T> {
+export function request<T>(method: Method, path: string, body?: unknown, authorization?: string): Promise<T> {
+  return send<T>(path, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(authorization ? { Authorization: authorization } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+/** 파일 업로드(multipart). Content-Type은 브라우저가 boundary와 함께 붙이므로 직접 넣지 않는다. */
+export function upload<T>(path: string, form: FormData): Promise<T> {
+  return send<T>(path, { method: "POST", body: form });
+}
+
+async function send<T>(path: string, init: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
-      method,
-      headers: {
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-        ...(authorization ? { Authorization: authorization } : {}),
-      },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    res = await fetch(`/api${path}`, init);
   } catch {
     throw new ApiError(0, "서버에 연결할 수 없어요");
   }

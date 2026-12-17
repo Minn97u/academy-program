@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PaperStorage } from '../exams/paper.storage';
 import { CreateClassDto } from './dto/create-class.dto';
 import { UpdateClassDto } from './dto/update-class.dto';
 
@@ -10,7 +11,10 @@ const classInclude = {
 
 @Injectable()
 export class ClassesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: PaperStorage,
+  ) {}
 
   async findAll() {
     const rows = await this.prisma.classRoom.findMany({
@@ -52,7 +56,10 @@ export class ClassesService {
 
   async remove(id: number) {
     await this.findOne(id);
+    // 시험은 DB에서 함께 지워지지만 시험지 파일은 디스크에 남으므로 직접 정리한다.
+    const exams = await this.prisma.exam.findMany({ where: { classId: id }, select: { id: true } });
     await this.prisma.classRoom.delete({ where: { id } });
+    await Promise.all(exams.map((exam) => this.storage.removeExam(exam.id)));
     return { deleted: true };
   }
 

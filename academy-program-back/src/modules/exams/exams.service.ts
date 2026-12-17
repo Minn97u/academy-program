@@ -1,12 +1,15 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma, ResultStatus } from '@prisma/client';
 import { monthRange, toDate, toDateString } from '../../common/lib/date';
+import { trimWrongNumbers, validWrong } from '../../common/lib/exam';
 import { avg } from '../../common/lib/math';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateExamDto } from './dto/create-exam.dto';
 import { ListExamsDto } from './dto/list-exams.dto';
 import { UpdateExamDto } from './dto/update-exam.dto';
 import { UpsertResultDto } from './dto/upsert-result.dto';
+import { PaperStorage } from './paper.storage';
+import { toQuestionView } from './question-view';
 
 const examInclude = {
   class: { select: { id: true, name: true, students: { select: { id: true, enrolledAt: true } } } },
@@ -14,6 +17,20 @@ const examInclude = {
 } satisfies Prisma.ExamInclude;
 
 type ExamRow = Prisma.ExamGetPayload<{ include: typeof examInclude }>;
+
+/** 성적 입력 결과의 응답 형태. 문항 수 범위 밖의 오답 번호는 내보내지 않는다. */
+function toResultView(
+  r: { status: ResultStatus; score: number | null; wrongNumbers: number[]; comment: string; updatedAt: Date },
+  questionCount: number,
+) {
+  return {
+    status: r.status,
+    score: r.score,
+    wrongNumbers: validWrong(r.wrongNumbers, questionCount),
+    hasComment: r.comment.trim().length > 0,
+    updatedAt: r.updatedAt.toISOString(),
+  };
+}
 
 /**
  * 응시 대상 학생 id. 시험일까지 등록된 현재 반 학생에, 이미 결과가 있는 학생을 더한다.
@@ -27,13 +44,18 @@ function participantIds(e: ExamRow) {
 
 @Injectable()
 export class ExamsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: PaperStorage,
+  ) {}
 
+  /** 설정된 선생님 반의 시험만 돌려준다. */
   async findAll(query: ListExamsDto) {
     const rows = await this.prisma.exam.findMany({
       where: {
         type: query.type,
         classId: query.classId,
+        class: { teacher: { settings: { some: { id: 1 } } } },
         date: query.month ? monthRange(query.month) : undefined,
       },
       include: examInclude,
@@ -48,6 +70,7 @@ export class ExamsService {
       include: {
         class: { select: { id: true, name: true, students: { select: { id: true, name: true, enrolledAt: true } } } },
         results: { include: { student: { select: { name: true } } } },
+        questions: { orderBy: { number: 'asc' } },
       },
     });
     if (!e) throw new NotFoundException('시험을 찾을 수 없습니다.');
@@ -65,12 +88,11 @@ export class ExamsService {
           return {
             id,
             name: names.get(id) ?? '',
-            result: r
-              ? { status: r.status, score: r.score, wrongNumbers: r.wrongNumbers, updatedAt: r.updatedAt.toISOString() }
-              : null,
+            result: r ? toResultView(r, e.questionCount) : null,
           };
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'ko')),
+      questions: e.questions.map(toQuestionView),
     };
   }
 
@@ -85,12 +107,28 @@ export class ExamsService {
   }
 
   async update(id: number, dto: UpdateExamDto) {
-    await this.exists(id);
+    const exam = await this.prisma.exam.findUnique({ where: { id }, select: { paperStatus: true } });
+    if (!exam) throw new NotFoundException('시험을 찾을 수 없습니다.');
     if (dto.classId !== undefined) await this.assertClass(dto.classId);
-    await this.prisma.exam.update({
-      where: { id },
-      data: { ...dto, date: dto.date ? toDate(dto.date) : undefined },
-      select: { id: true },
+    if (dto.total !== undefined) {
+      const top = await this.prisma.examResult.aggregate({ where: { examId: id }, _max: { score: true } });
+      const max = top._max.score;
+      if (max != null && dto.total < max)
+        throw new BadRequestException(`총점을 이미 입력된 최고 점수 ${max}점보다 낮게 바꿀 수 없습니다.`);
+    }
+    if (dto.questionCount !== undefined && exam.paperStatus === 'ANALYZING')
+      throw new ConflictException('시험지를 분석하는 중에는 문항 수를 바꿀 수 없습니다.');
+    const questionCount = dto.questionCount;
+    await this.prisma.$transaction(async (tx) => {
+      await tx.exam.update({
+        where: { id },
+        data: { ...dto, date: dto.date ? toDate(dto.date) : undefined },
+        select: { id: true },
+      });
+      if (questionCount === undefined) return;
+      // 문항 수를 줄이면 범위를 벗어난 문항 분석과 오답 번호는 더 가리킬 문항이 없다.
+      await tx.examQuestion.deleteMany({ where: { examId: id, number: { gt: questionCount } } });
+      await trimWrongNumbers(tx, id, questionCount);
     });
     return this.row(id);
   }
@@ -98,6 +136,7 @@ export class ExamsService {
   async remove(id: number) {
     await this.exists(id);
     await this.prisma.exam.delete({ where: { id } });
+    await this.storage.removeExam(id);
     return { deleted: true };
   }
 
@@ -124,13 +163,15 @@ export class ExamsService {
       throw new BadRequestException(`점수는 총점 ${exam.total}점을 넘을 수 없습니다.`);
     if (wrongNumbers.some((n) => n > exam.questionCount))
       throw new BadRequestException(`문항 번호는 1~${exam.questionCount} 사이여야 합니다.`);
+    if (score != null && score >= exam.total && wrongNumbers.length > 0)
+      throw new BadRequestException('만점인데 틀린 문항이 선택되어 있습니다. 점수나 오답 문항을 확인하세요.');
 
     const r = await this.prisma.examResult.upsert({
       where: { examId_studentId: { examId, studentId } },
       create: { examId, studentId, status: dto.status, score, wrongNumbers: [...wrongNumbers].sort((a, b) => a - b) },
       update: { status: dto.status, score, wrongNumbers: [...wrongNumbers].sort((a, b) => a - b) },
     });
-    return { status: r.status, score: r.score, wrongNumbers: r.wrongNumbers, updatedAt: r.updatedAt.toISOString() };
+    return toResultView(r, exam.questionCount);
   }
 
   async removeResult(examId: number, studentId: number) {
@@ -173,6 +214,7 @@ export class ExamsService {
       avgScore: avg(scores),
       maxScore: scores.length ? Math.max(...scores) : null,
       minScore: scores.length ? Math.min(...scores) : null,
+      paperStatus: e.paperStatus,
     };
   }
 }

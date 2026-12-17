@@ -1,0 +1,266 @@
+/* 목록 표. 열은 CSS grid로 깔고, 의미는 role로 표 그대로 둔다. */
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.table {
+  width: 100%;
+  min-width: var(--table-min, 0);
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0 20px;
+  text-align: left;
+}
+
+.head {
+  height: 44px;
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-text-3);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.row {
+  position: relative;
+  min-height: 56px;
+  border-bottom: 1px solid var(--c-line);
+  font-size: 14px;
+  transition: background-color var(--motion-fast);
+}
+
+.body > .row:last-child {
+  border-bottom: 0;
+}
+
+.interactive:hover {
+  background: var(--c-hover);
+}
+
+.selected,
+.selected:hover {
+  background: var(--c-primary-subtle);
+}
+
+/* 행 전체가 하나의 링크/버튼. 포커스 링은 행 둘레에 그린다. */
+.row:has(.stretch:focus-visible) {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.stretch {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.stretch:focus-visible {
+  outline: none;
+}
+
+.stretch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cell,
+.hcell {
+  min-width: 0;
+}
+
+.cell > :global(.ell) {
+  display: block;
+}
+
+/* 셀 안의 따로 눌리는 요소는 늘어난 링크 위로 올린다. */
+.cell :is(a, button, input, select, textarea, label, [role="button"]):not(.stretch) {
+  position: relative;
+  z-index: 1;
+}
+
+.start { text-align: left; }
+.end { text-align: right; }
+.center { text-align: center; }
+
+.sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--motion-fast);
+}
+
+.sortBtn:hover {
+  color: var(--c-text);
+}
+
+.sortBtn[data-active="true"] {
+  color: var(--c-text);
+}
+
+/* 오른쪽 정렬 열은 화살표를 글자 왼쪽에 둬서, 머리글이 아래 값과 같은 끝선에 닿게 한다. */
+.end .sortBtn {
+  flex-direction: row-reverse;
+}
+
+.sortLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--motion-fast), transform var(--motion-fast);
+}
+
+.sortBtn:hover .chev,
+.sortBtn:focus-visible .chev {
+  opacity: 0.45;
+}
+
+.sortBtn[data-active="true"] .chev {
+  opacity: 1;
+}
+
+.chev[data-dir="asc"] {
+  transform: rotate(180deg);
+}
+
+.mlabel {
+  display: none;
+}
+
+.sortBar {
+  display: none;
+}
+
+/* 로딩 뼈대의 자체 머리줄은 이 표의 머리줄과 겹치므로 숨긴다. */
+.loading > :global([role="status"]) > :first-child {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .head,
+  .row {
+    padding-inline: 14px;
+  }
+}
+
+/* 폰: 가로 스크롤 없이 행마다 카드처럼 쌓는다. */
+@media (max-width: 760px) {
+  .table {
+    min-width: 0;
+  }
+
+  /* 머리줄은 숨기고(정렬 버튼이 탭 순서에 남지 않게 display:none), 각 값 위의 라벨이 열 이름을 대신한다. */
+  .head {
+    display: none;
+  }
+
+  .sortBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .sortBar label {
+    flex: none;
+    color: var(--c-text-2);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .sortBar select {
+    height: 36px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding-block: 12px;
+    padding-inline: 14px;
+  }
+
+  .cell[data-card="hide"] {
+    display: none;
+  }
+
+  .cell[data-card="title"] {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    font-weight: 700;
+  }
+
+  .row[data-trail="false"] .cell[data-card="title"] {
+    grid-column: 1 / -1;
+  }
+
+  .cell[data-card="trail"] {
+    grid-column: 5 / -1;
+    grid-row: 1;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .cell[data-card="meta"] {
+    grid-column: span 3;
+  }
+
+  /* 라벨은 값 위에 작게. 2열로 놓아 세로 길이를 줄인다. */
+  .cell[data-card="meta"] .mlabel {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* 제목 옆 값은 자리가 좁아 라벨을 보이지 않게 두되, 머리줄이 없으므로 낭독에는 남긴다. */
+  .cell[data-card="trail"] .mlabel {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .start,
+  .end,
+  .center {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chev {
+    transition: none;
+  }
+}

@@ -7,13 +7,29 @@ import { examStatus } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import { useToday } from "@/shared/lib/use-today";
 import { Empty, ErrorBox, Loading } from "@/shared/ui/controls";
-import { BrandIcon } from "@/shared/ui/BrandIcon";
 import { Icon } from "@/shared/ui/Icon";
 import { PageHead } from "@/shared/ui/PageHead";
 
 export function HomePage() {
   const today = useToday();
-  return today ? <Dashboard today={today} /> : <Loading />;
+  return today ? <Dashboard today={today} /> : <HomeSkeleton />;
+}
+
+/** 홈의 두 구역(오늘 수업 · 최근 시험) 모양을 미리 잡아 두는 뼈대. */
+function HomeSkeleton() {
+  return (
+    <div className="page stack gap16" aria-busy="true">
+      <PageHead title="오늘의 운영" />
+      <div className="home-grid">
+        <section className="card home-section" aria-label="오늘 수업 불러오는 중">
+          <Loading shape="list" />
+        </section>
+        <section className="card home-section" aria-label="최근 시험 불러오는 중">
+          <Loading shape="list" />
+        </section>
+      </div>
+    </div>
+  );
 }
 
 function Dashboard({ today }: { today: string }) {
@@ -31,7 +47,7 @@ function Dashboard({ today }: { today: string }) {
     .slice(0, 5);
 
   return (
-    <div className="page home">
+    <div className="page stack gap16">
       <PageHead
         title="오늘의 운영"
         desc={fullDate(today)}
@@ -46,17 +62,16 @@ function Dashboard({ today }: { today: string }) {
       <div className="home-grid">
         <section className="card home-section" aria-labelledby="today-classes">
           <div className="card-h card-hp">
-            <h2 id="today-classes" className="card-t row gap6">
-              <BrandIcon name="classes" size={18} />
-              <span>오늘 수업 {classes.data && <span className="home-count num">{todayClasses.length}</span>}</span>
+            <h2 id="today-classes" className="card-t">
+              오늘 수업 {classes.data && <span className="home-count num">{todayClasses.length}</span>}
             </h2>
             <Link href="/attendance" className="btn btn-g btn-sm">
               출결 관리 <Icon name="chevR" size="s" />
             </Link>
           </div>
-          {classes.error && <ErrorBox message={classes.error} />}
-          {attendance.error && <ErrorBox message="출결 상태를 불러오지 못했습니다." />}
-          {classes.loading && <Loading />}
+          {classes.error && <ErrorBox message={classes.error} onRetry={classes.reload} />}
+          {attendance.error && <ErrorBox message="출결 상태를 불러오지 못했어요." onRetry={attendance.reload} />}
+          {classes.loading && <Loading shape="list" />}
           {classes.data && todayClasses.length === 0 && <Empty title="오늘 예정된 수업이 없습니다." />}
           {todayClasses.map((room) => {
             const students = sheets.get(room.id);
@@ -68,23 +83,23 @@ function Dashboard({ today }: { today: string }) {
                   <span>{room.endTime}</span>
                 </div>
                 <div className="home-class-info">
-                  <Link href={`/classes/${room.id}`} className="home-item-title">{room.name}</Link>
+                  <h3 className="home-item-title"><Link href={`/classes/${room.id}`} className="link">{room.name}</Link></h3>
                   <span className="home-item-meta home-meta-group">
                     <span>{room.teacher.name} 선생님</span>
                     <span>학생 {room.studentCount}명</span>
                   </span>
-                  {students && students.length > 0 && (
-                    <span className={`bdg ${remaining === 0 ? "t-ok" : "t-warn"}`}>
-                      {remaining === 0 ? "출결 완료" : `미체크 ${remaining}명`}
-                    </span>
-                  )}
                 </div>
+                {students && students.length > 0 && (
+                  <span className={`bdg home-class-status ${remaining === 0 ? "t-ok" : "t-warn"}`}>
+                    {remaining === 0 ? "출결 완료" : `미체크 ${remaining}명`}
+                  </span>
+                )}
                 <Link
                   href={`/attendance?classId=${room.id}`}
                   className="btn btn-s btn-sm"
-                  aria-label={`${room.name} ${remaining === 0 ? "출결 보기" : "출석 체크"}`}
+                  aria-label={`${room.name} ${remaining === 0 ? "출결 기록" : "출석 체크"}`}
                 >
-                  {remaining === 0 ? "출결 보기" : "출석 체크"}
+                  {remaining === 0 ? "출결 기록" : "출석 체크"}
                 </Link>
               </div>
             );
@@ -93,20 +108,20 @@ function Dashboard({ today }: { today: string }) {
 
         <section className="card home-section" aria-labelledby="recent-exams">
           <div className="card-h card-hp">
-            <h2 id="recent-exams" className="card-t row gap6"><BrandIcon name="test" size={18} />최근 시험</h2>
+            <h2 id="recent-exams" className="card-t">최근 시험</h2>
             <Link href="/exams" className="btn btn-g btn-sm">
               시험 목록 <Icon name="chevR" size="s" />
             </Link>
           </div>
-          {exams.error && <ErrorBox message={exams.error} />}
-          {(classes.loading || exams.loading) && <Loading />}
+          {exams.error && <ErrorBox message={exams.error} onRetry={exams.reload} />}
+          {(classes.loading || exams.loading) && <Loading shape="list" />}
           {classes.data && exams.data && recentExams.length === 0 && <Empty title="등록된 시험이 없습니다." />}
           {recentExams.map((exam) => {
             const status = examStatus(exam);
             return (
               <Link key={exam.id} href={`/exams/${exam.id}`} className="home-exam">
                 <span className="home-exam-info">
-                  <span className="home-item-title">{exam.name}</span>
+                  <span role="heading" aria-level={3} className="home-item-title">{exam.name}</span>
                   <span className="home-item-meta home-meta-group">
                     <span>{exam.className}</span>
                     <time className="num" dateTime={exam.date}>{dot(exam.date)}</time>
