@@ -10,3 +10,6 @@ dist/
 # 기타
 .DS_Store
 *.log
+
+# 업로드한 시험지 원본
+uploads/

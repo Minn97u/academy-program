@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { AttendanceStatus, Prisma } from '@prisma/client';
+import { AttendanceStatus, Prisma, ResultStatus } from '@prisma/client';
 import { toDate, toDateString, todayKst } from '../../common/lib/date';
+import { percent, validWrong, wrongEntered } from '../../common/lib/exam';
 import { avg } from '../../common/lib/math';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateNoteDto } from './dto/create-note.dto';
@@ -25,16 +26,54 @@ function attendanceSummary(rows: { status: AttendanceStatus }[]) {
   return { present, late, absent, rate: total ? Math.round(((present + late) / total) * 100) : null };
 }
 
+/**
+ * 여러 시험을 합친 단원별 누적 오답. 문항 분석이 있고 오답 문항까지 입력된 결과만 세며,
+ * 한 번이라도 틀린 단원을 오답률이 높은 순으로 돌려준다.
+ */
+function weakUnits(
+  results: {
+    status: ResultStatus;
+    score: number | null;
+    wrongNumbers: number[];
+    exam: { id: number; total: number; questionCount: number; questions: { number: number; unit: string }[] };
+  }[],
+) {
+  const byUnit = new Map<string, { total: number; wrong: number; exams: Set<number> }>();
+  for (const r of results) {
+    if (!r.exam.questions.length || !wrongEntered(r, r.exam)) continue;
+    const wrong = new Set(validWrong(r.wrongNumbers, r.exam.questionCount));
+    for (const q of r.exam.questions) {
+      const unit = byUnit.get(q.unit) ?? { total: 0, wrong: 0, exams: new Set<number>() };
+      unit.total += 1;
+      if (wrong.has(q.number)) unit.wrong += 1;
+      unit.exams.add(r.exam.id);
+      byUnit.set(q.unit, unit);
+    }
+  }
+  return [...byUnit]
+    .filter(([, u]) => u.wrong > 0)
+    .map(([unit, u]) => ({
+      unit,
+      total: u.total,
+      wrong: u.wrong,
+      wrongRate: percent(u.wrong, u.total) ?? 0,
+      exams: u.exams.size,
+    }))
+    .sort((a, b) => b.wrongRate - a.wrongRate || b.wrong - a.wrong || a.unit.localeCompare(b.unit, 'ko'));
+}
+
 @Injectable()
 export class StudentsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  /** 설정된 선생님 반의 학생만 돌려준다. 소속 반이 없는 학생은 누구도 관리할 수 없게 되지 않도록 함께 돌려준다. */
   async findAll(query: ListStudentsDto) {
     const rows = await this.prisma.student.findMany({
       where: {
         name: query.q ? { contains: query.q } : undefined,
         grade: query.grade,
         classId: query.classId,
+        OR: [{ classId: null }, { class: { teacher: { settings: { some: { id: 1 } } } } }],
       },
       include: listInclude,
       orderBy: [{ classId: 'asc' }, { name: 'asc' }],
@@ -48,7 +87,14 @@ export class StudentsService {
       include: {
         ...listInclude,
         results: {
-          include: { exam: { include: { results: { where: { status: 'DONE' }, select: { score: true } } } } },
+          include: {
+            exam: {
+              include: {
+                results: { where: { status: 'DONE' }, select: { score: true } },
+                questions: { select: { number: true, unit: true } },
+              },
+            },
+          },
           orderBy: { exam: { date: 'desc' } },
         },
         attendances: { orderBy: { date: 'desc' } },
@@ -71,9 +117,11 @@ export class StudentsService {
         total: r.exam.total,
         status: r.status,
         score: r.score,
-        wrongNumbers: r.wrongNumbers,
+        wrongNumbers: validWrong(r.wrongNumbers, r.exam.questionCount),
         classAvg: avg(r.exam.results.map((x) => x.score).filter((x): x is number => x != null)),
+        reportReady: r.status === 'DONE' && r.exam.questions.length > 0,
       })),
+      weakUnits: weakUnits(results),
       attendanceRecords: attendances.map((a) => ({ date: toDateString(a.date), status: a.status, memo: a.memo })),
       notes: notes.map((n) => ({ id: n.id, date: toDateString(n.date), kind: n.kind, text: n.text })),
     };
