@@ -1,40 +1,104 @@
 :root {
-  --sb-w: 224px;
-  --c-sidebar: #fafafa;
-  --c-hover: #f4f4f4;
-  --c-focus: #aa4c12;
-  --radius-control: 8px;
-  --radius-panel: 12px;
-  --shadow-overlay: 0 8px 24px rgb(60 43 30 / 12%);
+  /* ===== 바탕 · 글자 ===== */
+  --c-bg: #f5f6f8;
+  --c-surface: #ffffff;
+  --c-subtle: #f5f6f8;
+  --c-hover: #eef0f3;
+  --c-text: #111418;
+  --c-text-2: #4b5563;
+  --c-text-3: #5f6773;
+  --c-border: #dfe2e7;
+  --c-line: #eceef1;
+  --c-border-hover: #a9afb9;
+  --c-ink: #111418;
+  --c-on-ink: #ffffff;
+  --c-scrim: rgb(17 20 24 / 36%);
+
+  /* ===== 키컬러: 주황 ===== */
+  --c-primary: #ff8a3d;
+  --c-primary-hover: #ff7a24;
+  --c-on-primary: #3b1a04;
+  --c-primary-ink: #b4480b;
+  --c-primary-subtle: #ffefe0;
+  --c-primary-outline: #e8701f;
+  --c-selection: #ffdcbd;
+  --c-focus: #b4480b;
+  --c-cream: #f5e9d3;
+
+  /* ===== 보조색: 채운 면 / 옅은 면 / 글자 ===== */
+  --c-sky: #5b8bc9;
+  --c-sky-soft: #e6eef9;
+  --c-sky-ink: #2b5797;
+  --c-green: #05b964;
+  --c-green-soft: #e1f7eb;
+  --c-green-ink: #037a43;
+  --c-yellow: #f7c948;
+  --c-yellow-soft: #fef4cf;
+  --c-yellow-ink: #8a5a00;
+  --c-lilac: #b79ad8;
+  --c-lilac-soft: #f1eafa;
+  --c-lilac-ink: #6a45a0;
+  --c-red: #e5484d;
+  --c-red-soft: #fdebec;
+  --c-red-ink: #c0282d;
+
+  /* ===== 상태: 보조색에 뜻을 붙인 이름 ===== */
+  --c-success: var(--c-green-ink);
+  --c-success-bg: var(--c-green-soft);
+  --c-warning: var(--c-yellow-ink);
+  --c-warning-bg: var(--c-yellow-soft);
+  --c-error: var(--c-red-ink);
+  --c-error-bg: var(--c-red-soft);
+  --c-info: var(--c-sky-ink);
+  --c-info-bg: var(--c-sky-soft);
+
+  /* ===== 글자 크기 ===== */
+  --fs-xs: 13px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-md: 15px;
+  --fs-lg: 17px;
+  --fs-xl: 22px;
+  --fs-2xl: 32px;
+
+  /* ===== 모서리 ===== */
+  --radius-chip: 8px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+  --radius-pill: 999px;
+
+  /* ===== 그림자 · 움직임 ===== */
+  --shadow-overlay: 0 12px 32px rgb(17 20 24 / 14%);
   --motion-fast: 120ms;
+  --motion-press: 180ms;
   --motion-popover: 180ms;
-  --motion-dialog: 220ms;
+  --motion-dialog: 260ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --content-x: 36px;
-  --c-primary: #ffab61;
-  --c-primary-hover: #ff9a46;
-  --c-primary-ink: #92400e;
-  --c-on-primary: #462409;
-  --c-primary-subtle: #fff0e1;
-  --c-bg: #ffffff;
-  --c-surface: #ffffff;
-  --c-text: #242424;
-  --c-text-2: #555555;
-  --c-text-3: #646464;
-  --c-border: #dedede;
-  --c-line: #ebebeb;
-  --c-border-hover: #a8a8a8;
-  --c-primary-outline: #b45e25;
-  --c-selection: #ffe0c4;
-  --c-scrim: rgb(61 43 30 / 28%);
-  --c-success-bg: #edf7ef;
-  --c-warning-bg: #fff5e4;
-  --c-error-bg: #fff0ef;
-  --c-info: #254474;
-  --c-info-bg: #f1f7ff;
-  --c-info-border: #dbeafe;
-  --c-success: #15803d;
-  --c-warning: #b45309;
-  --c-error: #b91c1c;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ===== 레이아웃 ===== */
+  --sb-w: 232px;
+  --shell-gap: 12px;
+  --content-x: 32px;
 }
+
+/* 화면 폭·모션 설정에 따라 바뀌는 토큰. globals.css는 @layer components 안이라, 거기서 :root 값을 바꿔도 층 밖에 있는 위 값을 이기지 못한다. 그래서 이 파일에 둔다. */
+@media (max-width: 1180px) {
+  :root { --content-x: 24px; }
+}
+@media (max-width: 900px) {
+  :root { --content-x: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-popover: 0ms; --motion-dialog: 0ms; }
+}
+
+/* 메뉴·영역별 색. 요소에 붙이면 --tone 세 값이 그 색으로 바뀐다. */
+.tone-orange { --tone: var(--c-primary); --tone-soft: var(--c-primary-subtle); --tone-ink: var(--c-primary-ink); }
+.tone-green { --tone: var(--c-green); --tone-soft: var(--c-green-soft); --tone-ink: var(--c-green-ink); }
+.tone-sky { --tone: var(--c-sky); --tone-soft: var(--c-sky-soft); --tone-ink: var(--c-sky-ink); }
+.tone-lilac { --tone: var(--c-lilac); --tone-soft: var(--c-lilac-soft); --tone-ink: var(--c-lilac-ink); }
+.tone-yellow { --tone: var(--c-yellow); --tone-soft: var(--c-yellow-soft); --tone-ink: var(--c-yellow-ink); }
+.tone-neutral { --tone: var(--c-hover); --tone-soft: var(--c-hover); --tone-ink: var(--c-text-2); }

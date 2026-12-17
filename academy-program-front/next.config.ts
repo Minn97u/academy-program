@@ -10,6 +10,12 @@ function apiBaseUrl() {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // /api 프록시는 요청 본문을 기본 10MB까지만 전달한다. 시험지 업로드(합계 30MB)가 잘리지 않게 늘린다.
+    proxyClientMaxBodySize: "32mb",
+    // AI 코멘트 초안처럼 오래 걸리는 요청이 기본 30초에서 끊기지 않게 한다.
+    proxyTimeout: 120_000,
+  },
   async rewrites() {
     const base = apiBaseUrl();
     // /api/*를 같은 출처로 프록시한다.

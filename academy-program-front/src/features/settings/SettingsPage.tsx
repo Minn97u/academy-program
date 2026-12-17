@@ -1,24 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { PageHead } from "@/shared/ui/PageHead";
 import { api, ApiError } from "@/shared/api";
 import { useSettings } from "@/shared/lib/settings";
 import type { Settings } from "@/shared/types/models";
 import { ErrorBox, Loading } from "@/shared/ui/controls";
+import { Field, fieldProps, focusFirstInvalid } from "@/shared/ui/Field";
 import { useToast } from "@/shared/ui/toast";
 
 export function SettingsPage() {
   const { data, error, reload } = useSettings();
   return (
-    <div className="page stack gap20" style={{ maxWidth: 860 }}>
-      <PageHead title="설정" action={<div className="row wrap gap8">
-        <Link href="/settings/design-system" className="btn btn-s">디자인 시스템</Link>
-        <Link href="/admin" className="btn btn-s">관리자</Link>
-      </div>} />
-      {error ? <ErrorBox message={error} /> : !data ? <Loading /> : (
+    <div className="page stack gap20">
+      <PageHead title="설정" />
+      {error ? <ErrorBox message={error} onRetry={reload} /> : !data ? <Loading shape="form" /> : (
         <SettingsForm key={`${data.teacher.name}|${data.academyName}`} data={data} onSaved={reload} />
+      )}
+      {process.env.NODE_ENV === "development" && (
+        <p className="small">
+          <Link href="/settings/design-system" className="link-b">디자인 시스템</Link>
+        </p>
       )}
     </div>
   );
@@ -28,47 +31,59 @@ function SettingsForm({ data, onSaved }: { data: Settings; onSaved: () => void }
   const toast = useToast();
   const [form, setForm] = useState({ teacherName: data.teacher.name, academyName: data.academyName });
   const [saving, setSaving] = useState(false);
-  const [err, setErr] = useState("");
+  const [errors, setErrors] = useState<{ teacherName?: string; academyName?: string }>({});
+  const [submitErr, setSubmitErr] = useState("");
+  const formRef = useRef<HTMLDivElement>(null);
 
   const dirty = form.teacherName !== data.teacher.name || form.academyName !== data.academyName;
+  const edit = (key: "teacherName" | "academyName", value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setSubmitErr("");
+    setErrors((e) => ({ ...e, [key]: undefined }));
+  };
   const save = async () => {
-    if (!form.teacherName.trim() || !form.academyName.trim()) return setErr("이름과 학원 이름을 모두 입력하세요.");
+    const errs: typeof errors = {};
+    if (!form.teacherName.trim()) errs.teacherName = "선생님 이름을 입력하세요.";
+    if (!form.academyName.trim()) errs.academyName = "학원 이름을 입력하세요.";
+    setErrors(errs);
+    setSubmitErr("");
+    if (errs.teacherName || errs.academyName) {
+      requestAnimationFrame(() => focusFirstInvalid(formRef.current));
+      return;
+    }
     setSaving(true);
-    setErr("");
     try {
       await api.settings.update({ teacherName: form.teacherName.trim(), academyName: form.academyName.trim() });
       toast("설정을 저장했어요");
       onSaved();
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "저장에 실패했어요");
+      setSubmitErr(e instanceof ApiError ? e.message : "저장하지 못했어요. 잠시 뒤에 다시 시도하세요.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <>
+    <div className="settings-grid">
       <section className="card card-pad">
         <h2 className="card-t">프로필</h2>
-        <div className="set-row">
-          <div className="field settings-field">
-            <label className="lab" htmlFor="set-name">
-              선생님 이름
-            </label>
-            <input id="set-name" className="inp" value={form.teacherName} onChange={(e) => setForm({ ...form, teacherName: e.target.value })} />
+        <div ref={formRef} className="set-row">
+          <div className="settings-field">
+            <Field id="set-name" label="선생님 이름" error={errors.teacherName}>
+              <input {...fieldProps("set-name", { error: errors.teacherName })} className="inp" value={form.teacherName} onChange={(e) => edit("teacherName", e.target.value)} />
+            </Field>
           </div>
-          <div className="field settings-field">
-            <label className="lab" htmlFor="set-ac">
-              학원 이름
-            </label>
-            <input id="set-ac" className="inp" value={form.academyName} onChange={(e) => setForm({ ...form, academyName: e.target.value })} />
+          <div className="settings-field">
+            <Field id="set-ac" label="학원 이름" error={errors.academyName}>
+              <input {...fieldProps("set-ac", { error: errors.academyName })} className="inp" value={form.academyName} onChange={(e) => edit("academyName", e.target.value)} />
+            </Field>
           </div>
         </div>
-        {err && <span className="err-t">{err}</span>}
-        <div className="row between" style={{ marginTop: 8 }}>
-          <span className="xs muted">저장하면 학원 이름이 메뉴에 반영됩니다.</span>
+        {submitErr && <p className="err-t" role="alert">{submitErr}</p>}
+        <div className="row between wrap gap12" style={{ marginTop: 8 }}>
+          <span className="xs muted">학원 이름은 학생 리포트 상단에 표시돼요.</span>
           <button type="button" className="btn btn-p" onClick={save} disabled={!dirty || saving}>
-            저장
+            {saving ? "저장 중…" : "저장"}
           </button>
         </div>
       </section>
@@ -81,6 +96,6 @@ function SettingsForm({ data, onSaved }: { data: Settings; onSaved: () => void }
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

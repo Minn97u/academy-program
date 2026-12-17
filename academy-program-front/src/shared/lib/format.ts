@@ -1,4 +1,4 @@
-import type { AttendanceStatus, Exam, ExamType, ResultStatus } from "@/shared/types/models";
+import type { AttendanceStatus, Difficulty, Exam, ExamType, ResultStatus } from "@/shared/types/models";
 
 export const GRADES = ["중1", "중2", "중3", "고1", "고2"];
 export const NOTE_KINDS = ["상담", "학습", "학부모 연락"];
@@ -11,6 +11,9 @@ export const EXAM_TYPES: Record<ExamType, { label: string; desc: string }> = {
 };
 
 export const ATT_LABEL: Record<AttendanceStatus, string> = { PRESENT: "출석", LATE: "지각", ABSENT: "결석" };
+
+export const DIFFICULTIES: Difficulty[] = ["EASY", "MEDIUM", "HARD"];
+export const DIFFICULTY_LABEL: Record<Difficulty, string> = { EASY: "하", MEDIUM: "중", HARD: "상" };
 
 export const score = (n: number | null | undefined, unit = "점") => (n == null ? "—" : `${n}${unit}`);
 export const pct = (n: number | null | undefined) => (n == null ? "—" : `${n}%`);

@@ -1,0 +1,567 @@
+/* 화면에서는 대시보드 카드, 인쇄에서는 A4 한 장짜리 리포트 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 인쇄 버튼은 DOM 마지막(폰에서 하단 고정)에 두고, 넓은 화면에서는 제목 바로 아래로 올린다. */
+.top {
+  order: -2;
+}
+
+.bar {
+  order: -1;
+  justify-content: flex-end;
+}
+
+.studentNav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.navBtn {
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.navNext {
+  justify-content: flex-end;
+}
+
+.navName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navPos {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-2);
+  text-align: center;
+}
+
+.typeSub {
+  display: none;
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.sheet {
+  background: var(--c-surface);
+  border-radius: var(--radius-panel);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--c-ink);
+}
+
+.academy {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-2);
+}
+
+.docTitle {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.defs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+
+.defs div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.defs dt {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.defs dd {
+  margin: 0;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-subtle);
+  min-width: 0;
+}
+
+.kpiL {
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.kpiV {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.kpiS {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+/* 섹션은 쪽을 넘겨 이어지게 두고, 제목이 쪽 끝에 홀로 남지 않게만 한다. 행·카드 단위의 쪼개짐은 각 블록이 막는다. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionT {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  break-after: avoid;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 12px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--c-primary);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.swatchClass {
+  height: 5px;
+  background: var(--c-sky);
+}
+
+.caption {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+}
+
+.unitList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  break-inside: avoid;
+}
+
+.unitTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--fs-sm);
+}
+
+.unitName {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.unitScore {
+  color: var(--c-text-2);
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--c-hover);
+  overflow: hidden;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.trackThin {
+  height: 5px;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--c-primary);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.fillClass {
+  background: var(--c-sky);
+}
+
+.diffGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+}
+
+.diff {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  break-inside: avoid;
+}
+
+.diffL {
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+}
+
+.diffV {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.weakList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weak {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  break-inside: avoid;
+}
+
+.weak span.weakUnit {
+  height: auto;
+  min-height: 22px;
+  padding-block: 3px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.weakType {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.weakMeta {
+  font-size: var(--fs-sm);
+  color: var(--c-text-2);
+}
+
+.remedies {
+  margin: 0;
+  padding-left: 0;
+  list-style-position: inside;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.good {
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table th,
+.table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--c-line);
+  vertical-align: top;
+}
+
+.table th {
+  font-size: var(--fs-xs);
+  color: var(--c-text-2);
+  white-space: nowrap;
+}
+
+.table tr {
+  break-inside: avoid;
+}
+
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wrongRow {
+  background: var(--c-error-bg);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.wrongRow .result {
+  color: var(--c-error);
+  font-weight: 800;
+}
+
+.result {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.commentTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+textarea.commentBox {
+  height: auto;
+  min-height: 140px;
+  padding: 12px;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.inlineError {
+  font-size: var(--fs-sm);
+  color: var(--c-error);
+  overflow-wrap: anywhere;
+}
+
+.counter {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+  text-align: right;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--c-warning);
+  background: var(--c-warning-bg);
+  border-radius: var(--radius-card);
+  padding: 10px 14px;
+}
+
+.printComment {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media (max-width: 760px) {
+  .bar {
+    order: 0;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .typeCol {
+    display: none;
+  }
+
+  .typeSub {
+    display: block;
+  }
+}
+
+@media (max-width: 600px) {
+  .sheet {
+    padding: 20px 16px;
+    border-radius: var(--radius-card);
+  }
+
+  .hideSm {
+    display: none;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 6px;
+  }
+}
+
+@media print {
+  .screenOnly {
+    display: none !important;
+  }
+
+  :global(.sb),
+  :global(.hdr),
+  :global(.scrim),
+  :global([data-sonner-toaster]) {
+    display: none !important;
+  }
+
+  :global(body),
+  :global(.app),
+  :global(.main) {
+    background: #fff !important;
+    display: block !important;
+  }
+
+  :global(.content) {
+    padding: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
+  .wrap {
+    gap: 0;
+  }
+
+  .sheet {
+    max-width: none;
+    padding: 0;
+    gap: 18px;
+    border-radius: 0;
+    box-shadow: none;
+    background: #fff;
+  }
+
+  .kpi,
+  .diff,
+  .weak {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .kpi {
+    background: #fff;
+    border: 1px solid var(--c-border);
+    padding: 12px;
+    break-inside: avoid;
+  }
+
+  /* A4 폭에서는 지표 5개가 한 줄에 들어가게 고정한다. */
+  .kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .legend {
+    break-after: avoid;
+  }
+
+  .tableScroll {
+    overflow: visible;
+  }
+
+  .kpi,
+  .fill,
+  .track {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .printComment {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: var(--fs-base);
+    line-height: 1.8;
+  }
+
+  .blankLines {
+    display: block;
+    height: 7.2em;
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(1.8em - 1px), var(--c-border) calc(1.8em - 1px), var(--c-border) 1.8em);
+  }
+}

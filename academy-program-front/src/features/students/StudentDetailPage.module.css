@@ -1,0 +1,63 @@
+.weakList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weakItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--c-hover);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--c-red);
+}
+
+.reportLink {
+  position: relative;
+  z-index: 1;
+  color: var(--c-primary-ink);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.reportLink:hover,
+.reportLink:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.formFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+.formFoot > p {
+  margin: 0;
+  flex: 1 1 200px;
+}
+
+@media (max-width: 760px) {
+  .reportLink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

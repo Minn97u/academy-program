@@ -1,15 +1,127 @@
-.palette {
+.hero {
+  padding: 28px 28px 30px;
+  border-radius: var(--radius-panel);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+}
+
+.heroTitle {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+
+.heroText {
+  max-width: 52ch;
+  margin-top: 6px;
+  font-size: var(--fs-md);
+  font-weight: 500;
+}
+
+.group {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--c-text-3);
+}
+
+.palette, .radii {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 20px 16px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+.color {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.swatch, .toneRow {
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-card);
+}
+
 .swatch {
   display: block;
-  min-height: 44px;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 1px rgb(17 20 24 / 8%);
+}
+
+.toneRow {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 6px;
+}
+
+.toneFill, .toneSoft {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-card);
+}
+
+.toneFill {
+  background: var(--tone);
+  color: var(--c-ink);
+}
+
+.toneSoft {
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.code {
+  font-size: var(--fs-xs);
+  color: var(--c-text-3);
+  overflow-wrap: anywhere;
+}
+
+.type {
+  margin: 0;
+}
+
+.typeRow {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.typeRow + .typeRow {
+  border-top: 1px solid var(--c-line);
+}
+
+.typeRow dd {
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.radius {
+  display: block;
+  height: 64px;
+  margin-bottom: 8px;
+  background: var(--c-cream);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  max-width: 640px;
+}
+
+@media (max-width: 560px) {
+  .typeRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
 }

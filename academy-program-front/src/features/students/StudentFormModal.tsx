@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, ApiError } from "@/shared/api";
 import { GRADES } from "@/shared/lib/format";
 import { useQuery } from "@/shared/lib/use-query";
 import type { Student, StudentInput } from "@/shared/types/models";
 import { Chips } from "@/shared/ui/controls";
+import { Field, fieldProps, focusFirstInvalid } from "@/shared/ui/Field";
 import { Modal } from "@/shared/ui/Modal";
 
 /** 학생 등록·수정 모달. initial이 있으면 수정, defaultClass는 반 상세에서 열 때 미리 선택. */
@@ -26,19 +27,27 @@ export function StudentFormModal({
       ? { name: initial.name, grade: initial.grade, classId: initial.classId, phone: initial.phone, memo: initial.memo }
       : { name: "", grade: defaultClass?.grade ?? "중2", classId: defaultClass?.id ?? null, phone: "", memo: "" },
   );
-  const [err, setErr] = useState("");
+  const [nameErr, setNameErr] = useState("");
+  const [serverErr, setServerErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const set = <K extends keyof StudentInput>(k: K, v: StudentInput[K]) => setForm((f) => ({ ...f, [k]: v }));
   const classOptions = (classes.data ?? []).filter((c) => c.grade === form.grade);
 
   const save = async () => {
-    if (!form.name.trim()) return setErr("학생 이름을 입력하세요.");
+    if (saving) return;
+    setServerErr("");
+    if (!form.name.trim()) {
+      setNameErr("학생 이름을 입력해 주세요.");
+      requestAnimationFrame(() => focusFirstInvalid(bodyRef.current));
+      return;
+    }
     setSaving(true);
     try {
       const payload = { ...form, name: form.name.trim() };
       onSaved(initial ? await api.students.update(initial.id, payload) : await api.students.create(payload));
     } catch (e) {
-      setErr(e instanceof ApiError ? e.message : "저장에 실패했어요");
+      setServerErr(e instanceof ApiError ? e.message : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
     } finally {
       setSaving(false);
     }
@@ -51,58 +60,88 @@ export function StudentFormModal({
       onClose={onClose}
       footer={
         <>
-          <button type="button" className="btn btn-g" onClick={onClose}>
+          {serverErr && (
+            <p className="err-t" role="alert" style={{ marginRight: "auto" }}>
+              {serverErr}
+            </p>
+          )}
+          <button type="button" className="btn btn-g" onClick={onClose} disabled={saving}>
             취소
           </button>
           <button type="button" className="btn btn-p" onClick={save} disabled={saving}>
-            {initial ? "저장" : "학생 등록"}
+            {saving ? (initial ? "저장 중…" : "등록 중…") : initial ? "저장" : "학생 등록"}
           </button>
         </>
       }
     >
-      <div className="field">
-        <label className="lab" htmlFor="ms-name">
-          이름
-        </label>
-        <input id="ms-name" className="inp" placeholder="학생 이름" value={form.name} onChange={(e) => set("name", e.target.value)} />
-      </div>
-      <div className="field">
-        <span className="lab">학년</span>
-        <Chips
-          value={form.grade}
-          options={GRADES.map((g) => ({ value: g, label: g }))}
-          onChange={(g) => {
-            set("grade", g);
-            set("classId", null);
-          }}
-        />
-      </div>
-      <div className="field">
-        <span className="lab">소속 정규반</span>
-        <Chips
-          value={form.classId ?? 0}
-          options={[{ value: 0, label: "미배정" }, ...classOptions.map((c) => ({ value: c.id, label: c.name }))]}
-          onChange={(id) => set("classId", id || null)}
-        />
-        {classes.data && classOptions.length === 0 && (
-          <span className="xs muted" style={{ marginTop: 6 }}>
-            선택한 학년의 정규반이 없어요. 먼저 정규반을 만들어 주세요.
+      <div ref={bodyRef} className="flex flex-col gap-4">
+        <Field id="ms-name" label="이름" error={nameErr}>
+          <input
+            {...fieldProps("ms-name", { error: nameErr })}
+            className="inp"
+            placeholder="학생 이름"
+            autoComplete="off"
+            value={form.name}
+            onChange={(e) => {
+              set("name", e.target.value);
+              if (nameErr) setNameErr("");
+            }}
+          />
+        </Field>
+        <div className="field">
+          <span className="lab" id="ms-grade-l">
+            학년
           </span>
-        )}
+          <Chips
+            labelledBy="ms-grade-l"
+            value={form.grade}
+            options={GRADES.map((g) => ({ value: g, label: g }))}
+            onChange={(g) => {
+              set("grade", g);
+              set("classId", null);
+            }}
+          />
+        </div>
+        <div className="field">
+          <span className="lab" id="ms-class-l">
+            소속 정규반
+          </span>
+          <Chips
+            labelledBy="ms-class-l"
+            describedBy={classes.data && classOptions.length === 0 ? "ms-class-hint" : undefined}
+            value={form.classId ?? 0}
+            options={[{ value: 0, label: "미배정" }, ...classOptions.map((c) => ({ value: c.id, label: c.name }))]}
+            onChange={(id) => set("classId", id || null)}
+          />
+          {classes.data && classOptions.length === 0 && (
+            <p id="ms-class-hint" className="xs muted" style={{ marginTop: 6 }}>
+              내 정규반 중 선택한 학년의 반이 없어요. 먼저 정규반을 만들어 주세요.
+            </p>
+          )}
+        </div>
+        <Field id="ms-ph" label="보호자 연락처 (선택)">
+          <input
+            {...fieldProps("ms-ph")}
+            className="inp"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="010-0000-0000"
+            value={form.phone}
+            onChange={(e) => set("phone", e.target.value)}
+          />
+        </Field>
+        <Field id="ms-m" label="메모 (선택)">
+          <textarea
+            {...fieldProps("ms-m")}
+            className="inp"
+            style={{ minHeight: 72 }}
+            placeholder="첫 상담 내용, 학습 수준 등"
+            value={form.memo}
+            onChange={(e) => set("memo", e.target.value)}
+          />
+        </Field>
       </div>
-      <div className="field">
-        <label className="lab" htmlFor="ms-ph">
-          보호자 연락처 <span className="muted">(선택)</span>
-        </label>
-        <input id="ms-ph" className="inp" placeholder="010-0000-0000" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
-      </div>
-      <div className="field">
-        <label className="lab" htmlFor="ms-m">
-          메모 <span className="muted">(선택)</span>
-        </label>
-        <textarea id="ms-m" className="inp" style={{ minHeight: 72 }} placeholder="첫 상담 내용, 학습 수준 등" value={form.memo} onChange={(e) => set("memo", e.target.value)} />
-      </div>
-      {err && <span className="err-t">{err}</span>}
     </Modal>
   );
 }
