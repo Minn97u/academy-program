@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/logo.svg" width="72" height="72" alt="Academy Program 로고" />
+<img src="academy-program-front/public/math-brand/brand/logo.webp" width="112" alt="오름 로고" />
 
-# Academy Program
+# 오름 (Oreum)
 
 **학원 선생님을 위한 정규반 · 학생 · 시험 · 출결 관리**
 
