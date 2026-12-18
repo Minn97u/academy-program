@@ -1,11 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { Difficulty } from '@prisma/client';
-import { toDateString } from '../../common/lib/date';
-import { percent, validWrong, wrongEntered } from '../../common/lib/exam';
-import { avg } from '../../common/lib/math';
-import { PrismaService } from '../../prisma/prisma.service';
-import { AnalysisError, PaperAnalyzer } from './paper.analyzer';
-import { toQuestionView } from './question-view';
+import { toDateString } from '../../../common/lib/date';
+import { percent, validWrong, wrongEntered } from '../../../common/lib/exam';
+import { avg } from '../../../common/lib/math';
+import { PrismaService } from '../../../prisma/prisma.service';
+import { AnalysisError, PaperAnalyzer } from '../paper/paper.analyzer';
+import { toQuestionView } from '../question-view';
 
 const DIFFICULTIES: Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
 

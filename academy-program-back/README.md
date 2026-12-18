@@ -28,6 +28,7 @@ src/
     classes/    CRUD /classes
     students/   CRUD /students, POST·DELETE /students/:id/notes
     exams/      CRUD /exams, PUT·DELETE /exams/:id/results/:studentId
+                exams/paper/  시험지 업로드·분석, exams/report/  학생 리포트
                 시험지: GET·POST /exams/:id/paper(업로드 후 분석 시작), POST /exams/:id/paper/analyze(다시 분석),
                         GET /exams/:id/paper/files/:fileId, PUT /exams/:id/questions
                 리포트: GET /exams/:id/report/:studentId, PUT /exams/:id/results/:studentId/comment,

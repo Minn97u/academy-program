@@ -10,7 +10,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { ExamPaperService } from './modules/exams/exam-paper.service';
+import { ExamPaperService } from './modules/exams/paper/exam-paper.service';
 
 /** 첫 검증 오류 문구. 중첩 DTO(문항 목록 등)는 문구가 children 아래에 있다. */
 function firstMessage(errors: ValidationError[]): string | undefined {

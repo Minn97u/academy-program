@@ -1,10 +1,10 @@
 import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { trimWrongNumbers } from '../../common/lib/exam';
-import { PrismaService } from '../../prisma/prisma.service';
+import { trimWrongNumbers } from '../../../common/lib/exam';
+import { PrismaService } from '../../../prisma/prisma.service';
 import { SaveQuestionsDto } from './dto/save-questions.dto';
 import { AnalysisError, PaperAnalyzer } from './paper.analyzer';
 import { PAPER_LIMITS, PAPER_MIMES, PaperStorage, matchesMime } from './paper.storage';
-import { toQuestionView } from './question-view';
+import { toQuestionView } from '../question-view';
 
 export interface UploadedPaper {
   originalname: string;

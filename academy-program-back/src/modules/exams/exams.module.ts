@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ExamPaperController } from './exam-paper.controller';
-import { ExamPaperService } from './exam-paper.service';
-import { ExamReportController } from './exam-report.controller';
-import { ExamReportService } from './exam-report.service';
+import { ExamPaperController } from './paper/exam-paper.controller';
+import { ExamPaperService } from './paper/exam-paper.service';
+import { ExamReportController } from './report/exam-report.controller';
+import { ExamReportService } from './report/exam-report.service';
 import { ExamsController } from './exams.controller';
 import { ExamsService } from './exams.service';
-import { PaperAnalyzer } from './paper.analyzer';
-import { PaperStorage } from './paper.storage';
+import { PaperAnalyzer } from './paper/paper.analyzer';
+import { PaperStorage } from './paper/paper.storage';
 
 @Module({
   controllers: [ExamsController, ExamPaperController, ExamReportController],
