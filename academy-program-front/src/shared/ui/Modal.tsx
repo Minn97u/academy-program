@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "./kit/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/ui/kit/dialog";
 
 /** 화면 위에 뜨는 입력·확인 창. 부모가 렌더하는 동안 열려 있고, 닫히면 onClose를 부른다. */
 export function Modal({

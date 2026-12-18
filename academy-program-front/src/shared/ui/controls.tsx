@@ -1,10 +1,12 @@
 "use client";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./kit/select";
-import { Skeleton } from "./kit/skeleton";
-import { Tabs as TabsRoot, TabsList, TabsTrigger } from "./kit/tabs";
-import { Toggle } from "./kit/toggle";
-import { ToggleGroup, ToggleGroupItem } from "./kit/toggle-group";
+import { cn } from "@/shared/lib/utils";
+import { Button } from "@/shared/ui/kit/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/kit/select";
+import { Skeleton } from "@/shared/ui/kit/skeleton";
+import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/shared/ui/kit/tabs";
+import { Toggle } from "@/shared/ui/kit/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/ui/kit/toggle-group";
 
 export interface Option<T extends string | number> {
   value: T;
@@ -41,7 +43,7 @@ export function Dropdown<T extends string | number>({
         aria-label={label}
         aria-invalid={invalid}
         aria-describedby={describedBy}
-        className={full ? "w-full rounded-(--radius-control) pl-3 font-medium" : undefined}
+        className={full ? "w-full rounded-control pl-3 font-medium" : undefined}
       >
         <SelectValue className="truncate" />
       </SelectTrigger>
@@ -66,7 +68,7 @@ export function Seg<T extends string | number>({ value, options, onChange }: { v
         if (picked) onChange(picked.value);
       }}
       spacing={0.5}
-      className="max-w-full flex-wrap rounded-full bg-(--c-hover) p-1"
+      className="max-w-full flex-wrap rounded-full bg-hover p-1"
     >
       {options.map((option) => (
         <ToggleGroupItem key={String(option.value)} value={String(option.value)}>
@@ -118,11 +120,11 @@ export function Chips<T extends string | number>({
   );
 }
 
-export function Empty({ title, desc, action }: { title: string; desc?: string; action?: React.ReactNode }) {
+export function Empty({ title, desc, action, className }: { title: string; desc?: string; action?: React.ReactNode; className?: string }) {
   return (
-    <div className="empty">
-      <p className="empty-t">{title}</p>
-      {desc && <p className="small muted">{desc}</p>}
+    <div className={cn("flex flex-col items-center gap-2.5 px-5 py-10 text-center", className)}>
+      <p className="text-md font-bold">{title}</p>
+      {desc && <p className="text-caption text-fg-2">{desc}</p>}
       {action}
     </div>
   );
@@ -132,8 +134,8 @@ const ROW_WIDTHS = ["w-3/5", "w-4/5", "w-1/2", "w-2/3", "w-3/4"];
 
 function SkeletonRows({ count }: { count: number }) {
   return Array.from({ length: count }, (_, i) => (
-    <div key={i} className="flex min-h-14 items-center gap-6 border-b border-(--c-line) px-(--skel-x,20px) last:border-b-0">
-      <Skeleton className={`h-4 rounded-full ${ROW_WIDTHS[i % ROW_WIDTHS.length]}`} />
+    <div key={i} className="flex min-h-14 items-center gap-6 border-b border-line px-(--skel-x,20px) last:border-b-0">
+      <Skeleton className={cn("h-4 rounded-full", ROW_WIDTHS[i % ROW_WIDTHS.length])} />
       <Skeleton className="hidden h-4 w-1/6 shrink-0 rounded-full sm:block" />
       <Skeleton className="ml-auto h-6 w-16 shrink-0 rounded-full" />
     </div>
@@ -146,7 +148,7 @@ export function Loading({ shape = "list" }: { shape?: "list" | "detail" | "form"
     <div role="status" aria-label="불러오는 중" className="flex flex-col">
       {shape === "list" && (
         <>
-          <div className="flex h-11 items-center border-b border-(--c-line) px-5">
+          <div className="flex h-11 items-center border-b border-line px-5">
             <Skeleton className="h-3.5 w-1/3 rounded-full" />
           </div>
           <SkeletonRows count={5} />
@@ -160,7 +162,7 @@ export function Loading({ shape = "list" }: { shape?: "list" | "detail" | "form"
           </div>
           <div className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-20 rounded-(--radius-card)" />
+              <Skeleton key={i} className="h-20 rounded-card" />
             ))}
           </div>
           <SkeletonRows count={4} />
@@ -170,8 +172,8 @@ export function Loading({ shape = "list" }: { shape?: "list" | "detail" | "form"
         <div className="flex flex-col gap-5 p-5">
           {["w-16", "w-24", "w-20", "w-28"].map((labelWidth, i) => (
             <div key={i} className="flex flex-col gap-2">
-              <Skeleton className={`h-3.5 rounded-full ${labelWidth}`} />
-              <Skeleton className="h-11 w-full rounded-(--radius-control)" />
+              <Skeleton className={cn("h-3.5 rounded-full", labelWidth)} />
+              <Skeleton className="h-11 w-full rounded-control" />
             </div>
           ))}
         </div>
@@ -183,12 +185,15 @@ export function Loading({ shape = "list" }: { shape?: "list" | "detail" | "form"
 /** 문제 이름과 복구 방법을 알리는 오류 상자. `onRetry`가 있으면 "다시 시도" 버튼을 함께 보인다. */
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="err-box flex flex-wrap items-center justify-between gap-x-4 gap-y-2" role="alert">
+    <div
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-error-bg px-[18px] py-3.5 text-caption font-semibold text-error"
+      role="alert"
+    >
       <span className="min-w-0">{message}</span>
       {onRetry && (
-        <button type="button" className="btn btn-s btn-sm" onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           다시 시도
-        </button>
+        </Button>
       )}
     </div>
   );

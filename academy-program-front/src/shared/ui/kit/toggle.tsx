@@ -2,15 +2,15 @@
 
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import { cn } from "@/shared/lib/utils"
 
 const toggleVariants = cva(
-  "group/toggle inline-flex items-center justify-center gap-1 cursor-pointer rounded-full text-[13px] font-semibold whitespace-nowrap text-(--c-text-2) transition-[background-color,border-color,color,transform] duration-(--motion-press) ease-(--ease-spring) hover:text-foreground active:scale-95 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/toggle inline-flex items-center justify-center gap-1 cursor-pointer rounded-full text-[13px] font-semibold whitespace-nowrap text-fg-2 transition-[background-color,border-color,color,transform] duration-(--motion-press) ease-spring hover:text-foreground active:scale-95 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-transparent aria-pressed:bg-card aria-pressed:font-bold aria-pressed:text-foreground",
-        outline: "border border-input bg-card hover:border-(--c-border-hover) aria-pressed:border-(--c-primary-outline) aria-pressed:bg-(--c-primary-subtle) aria-pressed:font-bold aria-pressed:text-(--c-primary-ink)",
+        outline: "border border-input bg-card hover:border-edge-hover aria-pressed:border-brand-outline aria-pressed:bg-brand-subtle aria-pressed:font-bold aria-pressed:text-brand-ink",
       },
       size: {
         default:

@@ -1,7 +1,7 @@
 "use client";
 
 import { toast } from "sonner";
-import { Toaster } from "./kit/sonner";
+import { Toaster } from "@/shared/ui/kit/sonner";
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
@@ -18,9 +18,9 @@ export interface ToastOptions {
 }
 
 const ERROR_STYLE = {
-  "--normal-bg": "var(--c-error-bg)",
-  "--normal-text": "var(--c-error)",
-  "--normal-border": "var(--c-error-bg)",
+  "--normal-bg": "var(--color-error-bg)",
+  "--normal-text": "var(--color-error)",
+  "--normal-border": "var(--color-error-bg)",
 } as React.CSSProperties;
 
 const show = (message: string, options?: ToastOptions) => {
@@ -31,7 +31,7 @@ const show = (message: string, options?: ToastOptions) => {
     toast.error(<span role="alert">{message}</span>, {
       ...base,
       style: ERROR_STYLE,
-      classNames: { actionButton: "!bg-(--c-error) !text-(--c-on-ink)" },
+      classNames: { actionButton: "!bg-error !text-on-ink" },
     });
     return;
   }

@@ -1,3 +1,4 @@
+import type { BadgeTone } from "@/shared/ui/badge";
 import type { AttendanceStatus, Difficulty, Exam, ExamType, ResultStatus } from "@/shared/types/models";
 
 export const GRADES = ["중1", "중2", "중3", "고1", "고2"];
@@ -20,17 +21,17 @@ export const pct = (n: number | null | undefined) => (n == null ? "—" : `${n}%
 export const initial = (name: string) => (name.length > 2 ? name.slice(-2) : name);
 
 /** 시험 입력 진행 상태 배지. */
-export function examStatus(e: Exam): { label: string; tone: string } {
-  if (e.participantCount === 0) return { label: "응시 대상 없음", tone: "t-mute" };
-  if (e.enteredCount === 0) return { label: "성적 미입력", tone: "t-mute" };
-  if (e.enteredCount < e.participantCount) return { label: `입력 중 ${e.enteredCount}/${e.participantCount}`, tone: "t-warn" };
-  return { label: "입력 완료", tone: "t-ok" };
+export function examStatus(e: Exam): { label: string; tone: BadgeTone } {
+  if (e.participantCount === 0) return { label: "응시 대상 없음", tone: "neutral" };
+  if (e.enteredCount === 0) return { label: "성적 미입력", tone: "neutral" };
+  if (e.enteredCount < e.participantCount) return { label: `입력 중 ${e.enteredCount}/${e.participantCount}`, tone: "warn" };
+  return { label: "입력 완료", tone: "ok" };
 }
 
-export function resultStatus(status: ResultStatus | null | undefined): { label: string; tone: string } {
-  if (!status) return { label: "미입력", tone: "t-warn" };
-  if (status === "ABSENT") return { label: "미응시", tone: "t-mute" };
-  return { label: "입력 완료", tone: "t-ok" };
+export function resultStatus(status: ResultStatus | null | undefined): { label: string; tone: BadgeTone } {
+  if (!status) return { label: "미입력", tone: "warn" };
+  if (status === "ABSENT") return { label: "미응시", tone: "neutral" };
+  return { label: "입력 완료", tone: "ok" };
 }
 
 /** 최근 두 점수의 단순 변화. */
@@ -39,4 +40,5 @@ export function delta(scores: number[]) {
   return scores[scores.length - 1] - scores[scores.length - 2];
 }
 export const signed = (n: number | null, unit = "점") => (n == null ? "—" : `${n > 0 ? "+" : ""}${n}${unit}`);
-export const dirCls = (n: number | null) => (n == null || n === 0 ? "flat" : n > 0 ? "up" : "down");
+/** 오르면 초록, 내리면 빨강, 그대로면 회색 글자. */
+export const dirTextClass = (n: number | null) => (n == null || n === 0 ? "text-fg-2" : n > 0 ? "text-success" : "text-error");

@@ -1,5 +1,11 @@
 "use client";
 
+/** 폼 라벨. Field 밖에서 라벨만 따로 그릴 때도 쓴다. */
+export const labelClass = "mb-1.5 block text-caption font-bold text-fg-2";
+
+/** 입력 아래 오류 문구. */
+export const errorTextClass = "mt-1.5 text-caption text-error";
+
 /** 라벨·도움말·오류를 한 묶음으로 잇는 폼 칸. 안쪽 입력에는 `fieldProps`를 펼쳐 넣는다. */
 export function Field({
   id,
@@ -15,18 +21,18 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="field">
-      <label className="lab" htmlFor={id}>
+    <div className="flex min-w-0 flex-col">
+      <label className={labelClass} htmlFor={id}>
         {label}
       </label>
       {children}
       {hint && (
-        <p id={`${id}-hint`} className="small muted" style={{ marginTop: 6 }}>
+        <p id={`${id}-hint`} className="mt-1.5 text-caption text-fg-2">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-err`} className="err-t" role="alert">
+        <p id={`${id}-err`} className={errorTextClass} role="alert">
           {error}
         </p>
       )}

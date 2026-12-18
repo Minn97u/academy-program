@@ -1,65 +1,77 @@
-:root {
+/*
+ * 디자인 토큰. 값은 여기 한 곳에만 둔다.
+ * @theme에 둔 값은 Tailwind 유틸리티가 된다. 예) --color-fg-2 → text-fg-2, --radius-card → rounded-card.
+ * static이라 쓰이지 않아도 :root 변수(var(--color-…))로 항상 나온다.
+ */
+@theme static {
   /* ===== 바탕 · 글자 ===== */
-  --c-bg: #f5f6f8;
-  --c-surface: #ffffff;
-  --c-subtle: #f5f6f8;
-  --c-hover: #eef0f3;
-  --c-text: #111418;
-  --c-text-2: #4b5563;
-  --c-text-3: #5f6773;
-  --c-border: #dfe2e7;
-  --c-line: #eceef1;
-  --c-border-hover: #a9afb9;
-  --c-ink: #111418;
-  --c-on-ink: #ffffff;
-  --c-scrim: rgb(17 20 24 / 36%);
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-subtle: #f5f6f8;
+  --color-hover: #eef0f3;
+  --color-fg: #111418;
+  --color-fg-2: #4b5563;
+  --color-fg-3: #5f6773;
+  --color-edge: #dfe2e7;
+  --color-edge-hover: #a9afb9;
+  --color-line: #eceef1;
+  --color-ink: #111418;
+  --color-on-ink: #ffffff;
+  --color-scrim: rgb(17 20 24 / 36%);
 
   /* ===== 키컬러: 주황 ===== */
-  --c-primary: #ff8a3d;
-  --c-primary-hover: #ff7a24;
-  --c-on-primary: #3b1a04;
-  --c-primary-ink: #b4480b;
-  --c-primary-subtle: #ffefe0;
-  --c-primary-outline: #e8701f;
-  --c-selection: #ffdcbd;
-  --c-focus: #b4480b;
-  --c-cream: #f5e9d3;
+  --color-brand: #ff8a3d;
+  --color-brand-hover: #ff7a24;
+  --color-on-brand: #3b1a04;
+  --color-brand-ink: #b4480b;
+  --color-brand-subtle: #ffefe0;
+  --color-brand-outline: #e8701f;
+  --color-selection: #ffdcbd;
+  --color-focus: #b4480b;
+  --color-cream: #f5e9d3;
 
   /* ===== 보조색: 채운 면 / 옅은 면 / 글자 ===== */
-  --c-sky: #5b8bc9;
-  --c-sky-soft: #e6eef9;
-  --c-sky-ink: #2b5797;
-  --c-green: #05b964;
-  --c-green-soft: #e1f7eb;
-  --c-green-ink: #037a43;
-  --c-yellow: #f7c948;
-  --c-yellow-soft: #fef4cf;
-  --c-yellow-ink: #8a5a00;
-  --c-lilac: #b79ad8;
-  --c-lilac-soft: #f1eafa;
-  --c-lilac-ink: #6a45a0;
-  --c-red: #e5484d;
-  --c-red-soft: #fdebec;
-  --c-red-ink: #c0282d;
+  --color-sky: #5b8bc9;
+  --color-sky-soft: #e6eef9;
+  --color-sky-ink: #2b5797;
+  --color-green: #05b964;
+  --color-green-soft: #e1f7eb;
+  --color-green-ink: #037a43;
+  --color-yellow: #f7c948;
+  --color-yellow-soft: #fef4cf;
+  --color-yellow-ink: #8a5a00;
+  --color-lilac: #b79ad8;
+  --color-lilac-soft: #f1eafa;
+  --color-lilac-ink: #6a45a0;
+  --color-red: #e5484d;
+  --color-red-soft: #fdebec;
+  --color-red-ink: #c0282d;
 
   /* ===== 상태: 보조색에 뜻을 붙인 이름 ===== */
-  --c-success: var(--c-green-ink);
-  --c-success-bg: var(--c-green-soft);
-  --c-warning: var(--c-yellow-ink);
-  --c-warning-bg: var(--c-yellow-soft);
-  --c-error: var(--c-red-ink);
-  --c-error-bg: var(--c-red-soft);
-  --c-info: var(--c-sky-ink);
-  --c-info-bg: var(--c-sky-soft);
+  --color-success: var(--color-green-ink);
+  --color-success-bg: var(--color-green-soft);
+  --color-warning: var(--color-yellow-ink);
+  --color-warning-bg: var(--color-yellow-soft);
+  --color-error: var(--color-red-ink);
+  --color-error-bg: var(--color-red-soft);
+  --color-info: var(--color-sky-ink);
+  --color-info-bg: var(--color-sky-soft);
 
-  /* ===== 글자 크기 ===== */
-  --fs-xs: 13px;
-  --fs-sm: 13px;
-  --fs-base: 14px;
-  --fs-md: 15px;
-  --fs-lg: 17px;
-  --fs-xl: 22px;
-  --fs-2xl: 32px;
+  /* ===== 글자 크기 (Tailwind 기본 text-xs…text-2xl은 그대로 둔다) ===== */
+  /* 줄 간격은 본문(body)과 같은 1.55. 글자 크기만 바꿔도 줄 높이가 튀지 않는다. 다르게 할 때는 leading-*을 함께 쓴다. */
+  --text-xs--line-height: 1.55;
+  --text-caption: 13px;
+  --text-caption--line-height: 1.55;
+  --text-body: 14px;
+  --text-body--line-height: 1.55;
+  --text-md: 15px;
+  --text-md--line-height: 1.55;
+  --text-title: 17px;
+  --text-title--line-height: 1.55;
+  --text-display: 22px;
+  --text-display--line-height: 1.55;
+  --text-hero: 32px;
+  --text-hero--line-height: 1.55;
 
   /* ===== 모서리 ===== */
   --radius-chip: 8px;
@@ -68,23 +80,57 @@
   --radius-panel: 24px;
   --radius-pill: 999px;
 
-  /* ===== 그림자 · 움직임 ===== */
+  /* ===== 그림자 · 곡선 ===== */
   --shadow-overlay: 0 12px 32px rgb(17 20 24 / 14%);
-  --motion-fast: 120ms;
-  --motion-press: 180ms;
-  --motion-popover: 180ms;
-  --motion-dialog: 260ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  /* ===== 레이아웃 ===== */
+  /* 시험지 분석 중 막대가 왼쪽에서 오른쪽으로 흐른다. */
+  --animate-slide: slide 1.4s ease-in-out infinite;
+  @keyframes slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
+  }
+
+  /* ===== 화면 폭. max-tablet: = 900px 이하(사이드바가 서랍이 되는 폭) ===== */
+  --breakpoint-phone: 30.0625rem; /* 481px */
+  --breakpoint-mobile: 47.5625rem; /* 761px */
+  --breakpoint-tablet: 56.3125rem; /* 901px */
+  --breakpoint-laptop: 67.5625rem; /* 1081px */
+  --breakpoint-desktop: 73.8125rem; /* 1181px */
+}
+
+/* 메뉴·영역별 색(tone-*). 요소에 붙이면 안쪽의 bg-tone / bg-tone-soft / text-tone-ink가 그 색이 된다. */
+@theme inline {
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-ink: var(--tone-ink);
+}
+
+/* 화면에서 `tone-${name}`처럼 이름을 조립해 쓰므로 항상 만든다. */
+@source inline("tone-{orange,green,sky,lilac,yellow,neutral}");
+
+@utility tone-orange { --tone: var(--color-brand); --tone-soft: var(--color-brand-subtle); --tone-ink: var(--color-brand-ink); }
+@utility tone-green { --tone: var(--color-green); --tone-soft: var(--color-green-soft); --tone-ink: var(--color-green-ink); }
+@utility tone-sky { --tone: var(--color-sky); --tone-soft: var(--color-sky-soft); --tone-ink: var(--color-sky-ink); }
+@utility tone-lilac { --tone: var(--color-lilac); --tone-soft: var(--color-lilac-soft); --tone-ink: var(--color-lilac-ink); }
+@utility tone-yellow { --tone: var(--color-yellow); --tone-soft: var(--color-yellow-soft); --tone-ink: var(--color-yellow-ink); }
+@utility tone-neutral { --tone: var(--color-hover); --tone-soft: var(--color-hover); --tone-ink: var(--color-fg-2); }
+
+/*
+ * 화면 폭·모션 설정에 따라 바뀌는 값. Tailwind 네임스페이스가 없는 값이라 일반 변수로 두고
+ * duration-(--motion-fast), px-(--content-x)처럼 쓴다.
+ */
+:root {
+  --motion-fast: 120ms;
+  --motion-press: 180ms;
+  --motion-popover: 180ms;
+  --motion-dialog: 260ms;
   --sb-w: 232px;
   --shell-gap: 12px;
   --content-x: 32px;
 }
-
-/* 화면 폭·모션 설정에 따라 바뀌는 토큰. globals.css는 @layer components 안이라, 거기서 :root 값을 바꿔도 층 밖에 있는 위 값을 이기지 못한다. 그래서 이 파일에 둔다. */
 @media (max-width: 1180px) {
   :root { --content-x: 24px; }
 }
@@ -92,13 +138,5 @@
   :root { --content-x: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --motion-fast: 0ms; --motion-popover: 0ms; --motion-dialog: 0ms; }
+  :root { --motion-fast: 0ms; --motion-press: 0ms; --motion-popover: 0ms; --motion-dialog: 0ms; }
 }
-
-/* 메뉴·영역별 색. 요소에 붙이면 --tone 세 값이 그 색으로 바뀐다. */
-.tone-orange { --tone: var(--c-primary); --tone-soft: var(--c-primary-subtle); --tone-ink: var(--c-primary-ink); }
-.tone-green { --tone: var(--c-green); --tone-soft: var(--c-green-soft); --tone-ink: var(--c-green-ink); }
-.tone-sky { --tone: var(--c-sky); --tone-soft: var(--c-sky-soft); --tone-ink: var(--c-sky-ink); }
-.tone-lilac { --tone: var(--c-lilac); --tone-soft: var(--c-lilac-soft); --tone-ink: var(--c-lilac-ink); }
-.tone-yellow { --tone: var(--c-yellow); --tone-soft: var(--c-yellow-soft); --tone-ink: var(--c-yellow-ink); }
-.tone-neutral { --tone: var(--c-hover); --tone-soft: var(--c-hover); --tone-ink: var(--c-text-2); }

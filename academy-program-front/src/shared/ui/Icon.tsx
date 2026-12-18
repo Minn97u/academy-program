@@ -1,3 +1,5 @@
+import { cn } from "@/shared/lib/utils";
+
 // 목업과 같은 24px stroke 아이콘 패스.
 const PATHS = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
@@ -29,10 +31,12 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size }: { name: IconName; size?: "s" | "l" }) {
+const SIZES = { s: "size-4", m: "size-5", l: "size-[22px]" };
+
+export function Icon({ name, size = "m", className }: { name: IconName; size?: keyof typeof SIZES; className?: string }) {
   return (
-    <svg className={`ic${size ? ` ic-${size}` : ""}`} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={PATHS[name]} />
+    <svg className={cn("shrink-0", SIZES[size], className)} viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
