@@ -20,8 +20,8 @@
   --color-scrim: rgb(17 20 24 / 36%);
 
   /* ===== 키컬러: 주황 ===== */
-  --color-brand: #ff8a3d;
-  --color-brand-hover: #ff7a24;
+  --color-brand: #ffa463;
+  --color-brand-hover: #ff9447;
   --color-on-brand: #3b1a04;
   --color-brand-ink: #b4480b;
   --color-brand-subtle: #ffefe0;
@@ -31,16 +31,16 @@
   --color-cream: #f5e9d3;
 
   /* ===== 보조색: 채운 면 / 옅은 면 / 글자 ===== */
-  --color-sky: #5b8bc9;
+  --color-sky: #8fb3e0;
   --color-sky-soft: #e6eef9;
   --color-sky-ink: #2b5797;
-  --color-green: #05b964;
+  --color-green: #5fd394;
   --color-green-soft: #e1f7eb;
   --color-green-ink: #037a43;
   --color-yellow: #f7c948;
   --color-yellow-soft: #fef4cf;
   --color-yellow-ink: #8a5a00;
-  --color-lilac: #b79ad8;
+  --color-lilac: #cdb8e6;
   --color-lilac-soft: #f1eafa;
   --color-lilac-ink: #6a45a0;
   --color-red: #e5484d;
