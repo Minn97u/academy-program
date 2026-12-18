@@ -26,7 +26,7 @@ const MAX_POINTS = 1000;
 
 const DIFF_OPTIONS = DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }));
 
-const errBoxClass = "rounded-card bg-error-bg px-[18px] py-3.5 text-caption font-semibold text-error";
+const errBoxClass = "rounded-card bg-error-bg px-[18px] py-3.5 text-caption font-medium text-error";
 const fileListClass = "flex flex-col overflow-hidden rounded-control border border-line";
 const fileRowClass = "flex min-h-10 items-center gap-2.5 border-b border-line py-1 pr-1.5 pl-3.5 text-caption last:border-b-0";
 const fileNameClass = "min-w-0 flex-1 truncate";
@@ -590,7 +590,7 @@ function QuestionEditor({
       <fieldset className="m-0 min-w-0 border-0 p-0" disabled={saving}>
         <div className="flex flex-col gap-2">
           <div className="overflow-hidden rounded-control border border-line @container" ref={list}>
-            <div className={cn(questionGridClass, "border-b border-line bg-hover py-2 text-xs font-semibold text-fg-3 @max-[679px]:hidden")} aria-hidden="true">
+            <div className={cn(questionGridClass, "border-b border-line bg-hover py-2 text-xs font-medium text-fg-3 @max-[679px]:hidden")} aria-hidden="true">
               <span>번호</span>
               <span>단원</span>
               <span>유형</span>
@@ -602,7 +602,7 @@ function QuestionEditor({
             </div>
             {rows.map((r, i) => (
               <div key={r.number} className={cn(questionGridClass, "border-b border-line last:border-b-0")} role="group" aria-label={`${r.number}번 문항`}>
-                <div className="flex min-w-0 items-center gap-1.5 self-center font-bold tabular-nums @max-[679px]:col-start-1">
+                <div className="flex min-w-0 items-center gap-1.5 self-center font-semibold tabular-nums @max-[679px]:col-start-1">
                   <span className="shrink-0">{r.number}번</span>
                   {r.label !== String(r.number) && (
                     <Badge shape="tag" className="inline-block max-w-full min-w-0 flex-initial truncate leading-[22px]" title={r.label}>
@@ -726,7 +726,7 @@ function QuestionEditor({
         <div className="flex flex-col">
           <span className="text-caption text-fg-2">{dirty ? "저장하지 않은 변경 사항이 있어요" : "변경 사항이 없어요"}</span>
           {rows.length !== baseCount && (
-            <span className="text-caption font-semibold">
+            <span className="text-caption font-medium">
               문항 수 {baseCount} → {rows.length}
             </span>
           )}

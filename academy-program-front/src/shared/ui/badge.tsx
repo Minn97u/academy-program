@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/shared/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex w-fit items-center rounded-pill font-bold whitespace-nowrap",
+  "inline-flex w-fit items-center rounded-pill font-semibold whitespace-nowrap",
   {
     variants: {
       tone: {
@@ -13,7 +13,7 @@ const badgeVariants = cva(
       },
       shape: {
         pill: "h-6 px-2.5 text-xs",
-        tag: "h-[22px] rounded-chip px-2 text-xs font-semibold",
+        tag: "h-[22px] rounded-chip px-2 text-xs font-medium",
       },
     },
     defaultVariants: { tone: "neutral", shape: "pill" },

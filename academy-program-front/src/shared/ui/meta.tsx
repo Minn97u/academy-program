@@ -32,7 +32,7 @@ export function Meta({
       <span className="text-caption text-fg-2">{label}</span>
       <span
         className={cn(
-          small ? "pt-[5px] text-md font-bold" : "text-display font-extrabold tracking-[-0.03em] tabular-nums",
+          small ? "pt-[5px] text-md font-semibold" : "text-display font-bold tracking-[-0.03em] tabular-nums",
           valueClassName,
         )}
       >
@@ -44,5 +44,5 @@ export function Meta({
 
 /** 값 뒤의 단위(점, 명, %). */
 export function MetaUnit({ children }: { children: React.ReactNode }) {
-  return <span className="ms-[3px] align-baseline text-body font-semibold tracking-normal text-fg-2">{children}</span>;
+  return <span className="ms-[3px] align-baseline text-body font-medium tracking-normal text-fg-2">{children}</span>;
 }

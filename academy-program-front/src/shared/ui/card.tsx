@@ -25,7 +25,7 @@ export function CardHeader({ inset, className, ...props }: React.ComponentProps<
 }
 
 export function CardTitle({ as: Tag = "h2", className, ...props }: React.HTMLAttributes<HTMLHeadingElement> & { as?: "h2" | "h3" | "p" }) {
-  return <Tag className={cn("text-title font-extrabold tracking-[-0.02em] wrap-anywhere text-fg", className)} {...props} />;
+  return <Tag className={cn("text-title font-bold tracking-[-0.02em] wrap-anywhere text-fg", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.ComponentProps<"p">) {

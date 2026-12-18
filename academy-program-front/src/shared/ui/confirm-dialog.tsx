@@ -44,7 +44,7 @@ export function ConfirmDialog({
           className="fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[min(440px,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4.5 overflow-y-auto rounded-[28px] bg-popover p-6 text-sm text-popover-foreground shadow-overlay duration-(--motion-dialog) ease-spring outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-90 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95"
         >
           <div className="flex flex-col gap-1.5">
-            <AlertDialogPrimitive.Title className="font-heading text-[17px] leading-snug font-extrabold tracking-tight text-balance">
+            <AlertDialogPrimitive.Title className="font-heading text-[17px] leading-snug font-bold tracking-tight text-balance">
               {title}
             </AlertDialogPrimitive.Title>
             {desc && (

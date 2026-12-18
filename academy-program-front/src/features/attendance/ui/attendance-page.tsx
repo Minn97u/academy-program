@@ -199,7 +199,7 @@ function Board({ today, initialClassId }: { today: string; initialClassId: numbe
                 <ul className="mt-2 flex flex-wrap gap-x-3.5 gap-y-1.5 text-caption data-[pending=true]:invisible" data-pending={pendingSelection} aria-label="상태별 인원">
                   {STATUSES.map(({ key, total }) => (
                     <li key={key} className={total}>
-                      {ATT_LABEL[key]} <strong className="tabular-nums">{rows.filter((row) => row.status === key).length}</strong>
+                      {ATT_LABEL[key]} <strong className="font-semibold tabular-nums">{rows.filter((row) => row.status === key).length}</strong>
                     </li>
                   ))}
                 </ul>
@@ -221,7 +221,7 @@ function Board({ today, initialClassId }: { today: string; initialClassId: numbe
                 return (
                   <section key={sheet.classId} aria-labelledby={`att-class-${sheet.classId}`}>
                     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-hover px-5 py-2.5 @max-[490px]:px-3.5", groupIndex > 0 && "border-t border-t-line")}>
-                      <h3 id={`att-class-${sheet.classId}`} className="text-body font-extrabold tracking-[-0.01em] wrap-anywhere">{sheet.className}</h3>
+                      <h3 id={`att-class-${sheet.classId}`} className="text-body font-bold tracking-[-0.01em] wrap-anywhere">{sheet.className}</h3>
                       <span className="text-caption tabular-nums text-fg-2">{sheet.startTime}–{sheet.endTime}</span>
                       <span className="text-caption text-fg-2">{sheetUnchecked === 0 ? "출결 완료" : `미체크 ${sheetUnchecked}명`}</span>
                       <Button
@@ -254,11 +254,11 @@ function Board({ today, initialClassId }: { today: string; initialClassId: numbe
                                   type="button"
                                   role="radio"
                                   className={cn(
-                                    "h-11 rounded-pill border border-edge bg-surface px-2.5 text-[13px] font-semibold text-fg-2 max-phone:px-2",
+                                    "h-11 rounded-pill border border-edge bg-surface px-2.5 text-[13px] font-medium text-fg-2 max-phone:px-2",
                                     "enabled:active:scale-[.94] motion-reduce:enabled:active:scale-100",
                                     !selected && "hover:border-edge-hover",
                                     // 선택되면 통통 튀며 커지는 효과(scale .82 → 1). 움직임 줄이기 설정에서는 끈다.
-                                    selected && cn(s.selected, "animate-in zoom-in-[0.82] font-extrabold duration-(--motion-dialog) [animation-timing-function:var(--ease-spring)] motion-reduce:animate-none"),
+                                    selected && cn(s.selected, "animate-in zoom-in-[0.82] font-bold duration-(--motion-dialog) [animation-timing-function:var(--ease-spring)] motion-reduce:animate-none"),
                                   )}
                                   aria-checked={selected}
                                   tabIndex={index === (tabbable < 0 ? 0 : tabbable) ? 0 : -1}
@@ -323,7 +323,7 @@ function Board({ today, initialClassId }: { today: string; initialClassId: numbe
           </CardHeader>
           <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-px border border-line bg-line">
             {DOW.map((w) => (
-              <span key={w} className="bg-surface py-1 text-center text-xs font-semibold text-fg-2">
+              <span key={w} className="bg-surface py-1 text-center text-xs font-medium text-fg-2">
                 {w}
               </span>
             ))}
@@ -332,8 +332,8 @@ function Board({ today, initialClassId }: { today: string; initialClassId: numbe
               const n = calCount.get(d);
               return (
                 <button key={d} type="button" className={cn(CAL_CELL, "hover:bg-hover aria-pressed:bg-brand-subtle aria-pressed:shadow-[inset_0_0_0_1px_var(--color-brand-outline)]", !n && "bg-canvas text-fg-2")} onClick={() => pickDate(d)} aria-pressed={d === date} aria-current={d === today ? "date" : undefined} aria-label={n ? `${fullDate(d)}, ${n}명 체크` : fullDate(d)}>
-                  <span className={cn("font-semibold", d === today && "text-brand-ink underline underline-offset-3")}>{Number(d.slice(8))}</span>
-                  {n ? <span className="self-start text-xs leading-[1.2] font-semibold whitespace-nowrap text-fg-2">{n}명</span> : null}
+                  <span className={cn("font-medium", d === today && "text-brand-ink underline underline-offset-3")}>{Number(d.slice(8))}</span>
+                  {n ? <span className="self-start text-xs leading-[1.2] font-medium whitespace-nowrap text-fg-2">{n}명</span> : null}
                 </button>
               );
             })}

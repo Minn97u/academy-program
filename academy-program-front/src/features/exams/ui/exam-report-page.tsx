@@ -28,15 +28,15 @@ const KPI = cn(
   exact,
 );
 const kpiL = "text-caption text-fg-2";
-const kpiV = "text-display font-extrabold tracking-[-0.03em] wrap-anywhere";
+const kpiV = "text-display font-bold tracking-[-0.03em] wrap-anywhere";
 const kpiS = "text-caption text-fg-3";
-const sectionT = "text-title font-extrabold tracking-[-0.02em] break-after-avoid";
+const sectionT = "text-title font-bold tracking-[-0.02em] break-after-avoid";
 const caption = "text-caption text-fg-3";
 const confirmBox = "flex flex-wrap items-center gap-2 rounded-card bg-warning-bg px-3.5 py-2.5 text-caption text-warning";
 const navBtn = "min-w-0 justify-start";
 const navName = "min-w-0 truncate";
 const cell = "border-b border-line px-2.5 py-2 text-left align-top max-[600px]:px-1.5";
-const th = cn(cell, "text-caption whitespace-nowrap text-fg-2");
+const th = cn(cell, "text-caption font-medium whitespace-nowrap text-fg-2");
 const numCell = "text-right whitespace-nowrap";
 const typeCol = "max-[600px]:hidden print:table-cell";
 const hideSm = "max-[600px]:hidden print:table-cell";
@@ -202,7 +202,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
                 <span className={navName}>이전 학생 없음</span>
               </Button>
             )}
-            <span className="text-center text-caption font-bold text-fg-2 tabular-nums" aria-label={`학생 ${order.length}명 중 ${pos + 1}번째`}>
+            <span className="text-center text-caption font-semibold text-fg-2 tabular-nums" aria-label={`학생 ${order.length}명 중 ${pos + 1}번째`}>
               {pos + 1} / {order.length}
             </span>
             {next ? (
@@ -237,10 +237,10 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
       <article className="mx-auto flex w-full max-w-[900px] min-w-0 flex-col gap-7 rounded-panel bg-surface p-8 max-[600px]:rounded-card max-[600px]:px-4 max-[600px]:py-5 print:max-w-none print:gap-[18px] print:rounded-none print:bg-white print:p-0 print:shadow-none">
         <header className="flex flex-col gap-4 border-b-2 border-ink pb-5">
           <div className="flex flex-col gap-1">
-            <span className="text-caption font-bold text-fg-2">{settings?.academyName ?? ""}</span>
-            <h2 className="text-display font-extrabold tracking-[-0.03em] wrap-anywhere">시험 분석 리포트</h2>
+            <span className="text-caption font-semibold text-fg-2">{settings?.academyName ?? ""}</span>
+            <h2 className="text-display font-bold tracking-[-0.03em] wrap-anywhere">시험 분석 리포트</h2>
           </div>
-          <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-x-5 gap-y-3 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&_dd]:m-0 [&_dd]:text-body [&_dd]:font-semibold [&_dd]:wrap-anywhere [&_dt]:text-caption [&_dt]:text-fg-3">
+          <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-x-5 gap-y-3 [&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:gap-0.5 [&_dd]:m-0 [&_dd]:text-body [&_dd]:font-medium [&_dd]:wrap-anywhere [&_dt]:text-caption [&_dt]:text-fg-3">
             <div>
               <dt>학생</dt>
               <dd>
@@ -365,7 +365,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
                 {r.units.map((u) => (
                   <li key={u.unit} className="flex flex-col gap-1.5 break-inside-avoid">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-caption">
-                      <span className="font-bold wrap-anywhere">{u.unit}</span>
+                      <span className="font-semibold wrap-anywhere">{u.unit}</span>
                       <span className="text-fg-2 tabular-nums">
                         정답 {u.total - u.wrong}/{u.total} · {u.correctRate}%
                         {classShown && u.classCorrectRate != null && ` · 반 평균 ${u.classCorrectRate}%`}
@@ -397,7 +397,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
                   {difficulties.map((d) => (
                     <div key={d.difficulty} className="flex flex-col gap-0.5 rounded-card border border-line px-4 py-3 break-inside-avoid print:rounded-none print:shadow-none">
                       <span className="text-caption text-fg-2">난이도 {DIFFICULTY_LABEL[d.difficulty]}</span>
-                      <span className="text-title font-extrabold tabular-nums">
+                      <span className="text-title font-bold tabular-nums">
                         {d.total - d.wrong}/{d.total}
                       </span>
                       <span className={kpiS}>정답 수 / 문항 수</span>
@@ -411,7 +411,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
               <h3 className={sectionT}>보완이 필요한 유형</h3>
               {r.weakTypes.length === 0 ? (
                 wrongCount === 0 ? (
-                  <p className={cn("rounded-card bg-success-bg p-4 text-caption font-bold text-success", exact)}>틀린 문항이 없어요. 모든 유형을 잘 풀었어요.</p>
+                  <p className={cn("rounded-card bg-success-bg p-4 text-caption font-semibold text-success", exact)}>틀린 문항이 없어요. 모든 유형을 잘 풀었어요.</p>
                 ) : (
                   <p className={caption}>틀린 문항에 문항 정보가 없어 유형을 분석하지 못했어요.</p>
                 )
@@ -422,7 +422,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
                       <Badge shape="tag" className="h-auto max-w-full min-h-[22px] py-[3px] whitespace-normal wrap-anywhere">
                         {w.unit}
                       </Badge>
-                      <span className="text-md font-bold wrap-anywhere">{w.type}</span>
+                      <span className="text-md font-semibold wrap-anywhere">{w.type}</span>
                       <span className="text-caption text-fg-2">
                         {w.numbers.map((n) => `${n}번`).join(", ")} · {w.numbers.length}/{w.total}문항 오답
                       </span>
@@ -479,7 +479,7 @@ function ReportView({ report: r, exam }: { report: ExamReport; exam: ExamDetail 
                         <td className={cn(cell, typeCol)}>{q.type}</td>
                         <td className={cn(cell, hideSm)}>{DIFFICULTY_LABEL[q.difficulty]}</td>
                         <td className={cn(cell, numCell, hideSm)}>{q.points == null ? "—" : q.points}</td>
-                        <td className={cn(cell, "whitespace-nowrap", q.wrong ? "font-extrabold text-error" : "font-semibold")}>{q.wrong ? "✕ 오답" : "○ 정답"}</td>
+                        <td className={cn(cell, "whitespace-nowrap", q.wrong ? "font-bold text-error" : "font-medium")}>{q.wrong ? "✕ 오답" : "○ 정답"}</td>
                         <td className={cn(cell, numCell)}>{classShown ? pctText(q.classCorrectRate) : "—"}</td>
                       </tr>
                     ))}

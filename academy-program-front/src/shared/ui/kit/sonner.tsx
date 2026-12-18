@@ -28,8 +28,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast font-sans !w-fit !max-w-[calc(100vw-3rem)] !px-5 !shadow-overlay ml-auto max-[600px]:mr-8",
-          title: "!text-sm !font-bold",
-          actionButton: "!rounded-full !bg-on-ink !text-ink !font-bold",
+          title: "!text-sm !font-semibold",
+          actionButton: "!rounded-full !bg-on-ink !text-ink !font-semibold",
         },
       }}
       {...props}

@@ -73,13 +73,13 @@ const utility = (token: string) => `bg-${token.replace("--color-", "")}`;
 
 const PALETTE = "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(150px,100%),1fr))] gap-x-4 gap-y-5 p-0";
 const COLOR = "flex min-w-0 flex-col gap-0.5";
-const GROUP = "text-caption font-bold text-fg-3";
+const GROUP = "text-caption font-semibold text-fg-3";
 const CODE = "text-caption wrap-anywhere text-fg-3";
 const NOTE = "text-caption text-fg-2";
 const SECTION = "flex flex-col gap-5";
 /** 출석 체크 버튼. 눌린 버튼은 상태 색으로 채우고 튕기며 나타난다. */
 const ATT_BUTTON =
-  "h-11 rounded-pill border border-edge bg-surface px-2.5 text-caption font-semibold text-fg-2 transition-[background-color,border-color,color,transform] duration-(--motion-fast) ease-spring hover:border-edge-hover active:not-disabled:scale-[.94] motion-reduce:active:transform-none max-phone:px-2 aria-pressed:animate-in aria-pressed:font-extrabold aria-pressed:text-ink aria-pressed:duration-(--motion-dialog) aria-pressed:zoom-in-82 motion-reduce:aria-pressed:animate-none";
+  "h-11 rounded-pill border border-edge bg-surface px-2.5 text-caption font-medium text-fg-2 transition-[background-color,border-color,color,transform] duration-(--motion-fast) ease-spring hover:border-edge-hover active:not-disabled:scale-[.94] motion-reduce:active:transform-none max-phone:px-2 aria-pressed:animate-in aria-pressed:font-bold aria-pressed:text-ink aria-pressed:duration-(--motion-dialog) aria-pressed:zoom-in-82 motion-reduce:aria-pressed:animate-none";
 const ATT_PRESSED = {
   present: "aria-pressed:border-green aria-pressed:bg-green",
   late: "aria-pressed:border-yellow aria-pressed:bg-yellow",
@@ -92,7 +92,7 @@ function Palette({ items }: { items: Swatch[] }) {
       {items.map(({ label, token, use }) => (
         <li key={token} className={COLOR}>
           <span className="mb-2 block h-16 rounded-card shadow-[inset_0_0_0_1px_rgb(17_20_24/8%)]" style={{ backgroundColor: `var(${token})` }} />
-          <span className="font-semibold">{label}</span>
+          <span className="font-medium">{label}</span>
           <span className={NOTE}>{use}</span>
           <code className={CODE}>{token}</code>
           <code className={CODE}>{utility(token)}</code>
@@ -116,7 +116,7 @@ export function DesignSystemPage() {
       <PageHead title="디자인 시스템" back={{ href: "/settings", label: "설정" }} />
 
       <section className="rounded-panel bg-brand px-7 pt-7 pb-[30px] text-on-brand" aria-labelledby="principle">
-        <h2 id="principle" className="text-display leading-[1.3] font-extrabold tracking-[-0.03em]">주황은 누를 수 있는 것에만 씁니다</h2>
+        <h2 id="principle" className="text-display leading-[1.3] font-bold tracking-[-0.03em]">주황은 누를 수 있는 것에만 씁니다</h2>
         <p className="mt-1.5 max-w-[52ch] text-md font-medium">나머지 색은 메뉴와 상태를 구분하는 작은 면으로 쓰고, 표와 본문은 무채색으로 둡니다.</p>
       </section>
 
@@ -133,9 +133,9 @@ export function DesignSystemPage() {
               <li key={token} className={cn(COLOR, `tone-${tone}`)}>
                 <span className="mb-2 grid h-16 grid-cols-[64px_1fr] gap-1.5 rounded-card">
                   <span className="grid place-items-center rounded-card bg-tone text-ink"><Icon name={icon} /></span>
-                  <span className="grid place-items-center rounded-card bg-tone-soft text-caption font-bold text-tone-ink">옅은 면</span>
+                  <span className="grid place-items-center rounded-card bg-tone-soft text-caption font-semibold text-tone-ink">옅은 면</span>
                 </span>
-                <span className="font-semibold">{label}</span>
+                <span className="font-medium">{label}</span>
                 <span className={NOTE}>{use}</span>
                 <code className={CODE}>{token}</code>
                 <code className={CODE}>{utility(token)}</code>
@@ -168,7 +168,7 @@ export function DesignSystemPage() {
           {radii.map(({ token, name }) => (
             <li key={token} className={COLOR}>
               <span className="mb-2 block h-16 bg-cream" style={{ borderRadius: `var(${token})` }} />
-              <span className="font-semibold">{name}</span>
+              <span className="font-medium">{name}</span>
               <code className={CODE}>{token}</code>
             </li>
           ))}

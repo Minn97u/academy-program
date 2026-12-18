@@ -231,7 +231,7 @@ export type ExamEntryState = ReturnType<typeof useExamEntry>;
 const NARROW = "(max-width: 1180px)";
 
 /** 점수 계산 안내·확인 필요 안내 상자 */
-const warnClass = "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-control bg-warning-bg px-3 py-2 text-caption font-semibold text-warning";
+const warnClass = "flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-control bg-warning-bg px-3 py-2 text-caption font-medium text-warning";
 /** 안내 안의 작은 보조 버튼(모바일에서는 누르기 쉽게 키운다) */
 const fixClass = "h-9 max-mobile:h-11";
 /** 글자 모양 행동 버튼 */
@@ -239,7 +239,7 @@ const textActionClass = cn(brandLinkClass, "min-h-8 text-caption max-mobile:min-
 /** 표로 입력의 한 행(머리글·본문 공통 열 배치) */
 const gridRowClass = "grid grid-cols-[minmax(110px,1.1fr)_72px_110px_minmax(140px,1.5fr)_minmax(130px,1.4fr)] items-start gap-3 px-5 py-2.5 *:min-w-0";
 /** 좁은 화면에서만 보이는 칸 라벨 */
-const mobileLabelClass = "mb-1 hidden text-caption font-bold text-fg-2 max-mobile:block";
+const mobileLabelClass = "mb-1 hidden text-caption font-semibold text-fg-2 max-mobile:block";
 /**
  * 아래에 붙는 저장 막대. 모바일(≤760px)에서는 화면 아래에 붙고 자식 버튼이 폭을 나눠 가진다.
  * 가로 여백은 content 여백만큼 바깥으로 뺀다.
@@ -284,8 +284,8 @@ function OneByOne({ exam, entry }: { exam: ExamDetail; entry: ExamEntryState }) 
   };
 
   const columns: Column<Participant>[] = [
-    { key: "name", header: "학생 이름", width: "minmax(110px, 1.3fr)", card: "title", cell: (student) => <span className="font-semibold">{student.name}</span> },
-    { key: "score", header: "점수", width: "minmax(0, .7fr)", cell: (student) => <span className="font-semibold tabular-nums">{student.result?.status === "ABSENT" ? "—" : formatScore(student.result?.score)}</span> },
+    { key: "name", header: "학생 이름", width: "minmax(110px, 1.3fr)", card: "title", cell: (student) => <span className="font-medium">{student.name}</span> },
+    { key: "score", header: "점수", width: "minmax(0, .7fr)", cell: (student) => <span className="font-medium tabular-nums">{student.result?.status === "ABSENT" ? "—" : formatScore(student.result?.score)}</span> },
     {
       key: "wrong",
       header: "오답 문항",
@@ -387,7 +387,7 @@ function Editor({
           <span className="text-caption text-fg-2 tabular-nums">
             학생 {pos + 1} / {entry.students.length}
           </span>
-          <h2 className="text-title font-extrabold tracking-[-0.02em]">{cur.name}</h2>
+          <h2 className="text-title font-bold tracking-[-0.02em]">{cur.name}</h2>
         </div>
         <div className="flex items-center gap-1.5">
           <Button variant="outline" size="icon" onClick={() => entry.select(entry.students[pos - 1].id)} disabled={pos === 0} aria-label="이전 학생">
@@ -408,7 +408,7 @@ function Editor({
           <Input
             ref={scoreRef}
             {...fieldProps("score-inp", { error: fieldError })}
-            className="h-15 text-center text-[28px] font-extrabold tabular-nums max-mobile:text-[28px]"
+            className="h-15 text-center text-[28px] font-bold tabular-nums max-mobile:text-[28px]"
             type="number"
             inputMode="numeric"
             placeholder={draft.absent ? "미응시" : "점수 입력"}
@@ -422,7 +422,7 @@ function Editor({
             {guide.expected != null && guide.wrongPoints != null && (
               <>
                 <p className="text-caption tabular-nums">
-                  오답 배점 합계 −{guide.wrongPoints}점 · 계산 점수 <b>{guide.expected}점</b>
+                  오답 배점 합계 −{guide.wrongPoints}점 · 계산 점수 <b className="font-semibold">{guide.expected}점</b>
                 </p>
                 {draft.score.trim() === "" && (
                   <Button variant="outline" size="sm" className={fixClass} onClick={() => entry.edit(cur, { score: String(guide.expected) })}>
@@ -464,7 +464,7 @@ function Editor({
               key={n}
               type="button"
               className={cn(
-                "h-11 rounded-control border border-edge bg-surface text-center font-bold tabular-nums transition-[background-color,border-color] duration-(--motion-fast) hover:border-brand-outline disabled:opacity-40",
+                "h-11 rounded-control border border-edge bg-surface text-center font-semibold tabular-nums transition-[background-color,border-color] duration-(--motion-fast) hover:border-brand-outline disabled:opacity-40",
                 typed.numbers.includes(n) && "border-brand-outline bg-brand-subtle text-brand-ink",
               )}
               onClick={() => toggle(n)}
@@ -481,7 +481,7 @@ function Editor({
           <ul className="mt-2 flex flex-col gap-1 text-caption" aria-label="틀린 문항 분석">
             {wrongMeta.map((q) => (
               <li key={q.number} className="flex items-center gap-2">
-                <span className="font-semibold tabular-nums">{q.number}번</span>
+                <span className="font-medium tabular-nums">{q.number}번</span>
                 <span className="truncate">
                   {q.unit} · {q.type}
                 </span>
@@ -634,7 +634,7 @@ function EntryTable({ exam, entry }: { exam: ExamDetail; entry: ExamEntryState }
         <div ref={tableRef} role="table" aria-label="학생별 성적 입력" className="min-w-0">
           {/* 좁은 화면에서는 머리글을 숨기고 각 칸에 라벨을 붙인다. */}
           <div role="rowgroup" className="max-mobile:hidden">
-            <div role="row" className={cn(gridRowClass, "h-11 items-center border-b border-line py-0 text-caption font-bold text-fg-3")}>
+            <div role="row" className={cn(gridRowClass, "h-11 items-center border-b border-line py-0 text-caption font-semibold text-fg-3")}>
               <div role="columnheader">학생 이름</div>
               <div role="columnheader">미응시</div>
               <div role="columnheader">점수</div>
@@ -658,7 +658,7 @@ function EntryTable({ exam, entry }: { exam: ExamDetail; entry: ExamEntryState }
                   className={cn(gridRowClass, "border-b border-line text-body last:border-b-0 max-mobile:grid-cols-[repeat(2,minmax(0,1fr))] max-mobile:items-center max-mobile:gap-x-3 max-mobile:gap-y-1.5 max-mobile:px-3.5 max-mobile:py-3")}
                 >
                   {/* 상태 칸에 안내가 붙어 행이 커져도 이름·체크·상태가 입력란(44px) 높이에 맞도록 위쪽 기준으로 놓는다. */}
-                  <div role="cell" className="flex min-h-11 items-center font-semibold wrap-anywhere max-mobile:col-start-1 max-mobile:row-start-1 max-mobile:min-h-0 max-mobile:text-md">
+                  <div role="cell" className="flex min-h-11 items-center font-medium wrap-anywhere max-mobile:col-start-1 max-mobile:row-start-1 max-mobile:min-h-0 max-mobile:text-md">
                     {student.name}
                   </div>
                   <div role="cell" className="max-mobile:col-start-2 max-mobile:row-start-1 max-mobile:justify-self-end">

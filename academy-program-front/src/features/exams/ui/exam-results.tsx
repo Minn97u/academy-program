@@ -12,7 +12,7 @@ import { linkClass } from "@/shared/ui/text-link";
 import { cn } from "@/shared/lib/utils";
 
 type Participant = ExamDetail["students"][number];
-const RANK_CLASS = "inline-block min-w-[22px] text-caption font-bold tabular-nums text-fg-2";
+const RANK_CLASS = "inline-block min-w-[22px] text-caption font-semibold tabular-nums text-fg-2";
 type Row = { student: Participant; rank: number | null };
 
 /** 오답 문항 수 칸. 만점이 아닌데 오답 번호가 비어 있으면 입력 누락이 보이도록 미입력으로 표시한다. */
@@ -57,7 +57,7 @@ export function ExamResults({ exam }: { exam: ExamDetail }) {
       key: "score",
       header: "시험 점수",
       cell: ({ student, rank }) => {
-        if (rank != null) return <span className="font-semibold tabular-nums">{student.result?.score ?? 0}점</span>;
+        if (rank != null) return <span className="font-medium tabular-nums">{student.result?.score ?? 0}점</span>;
         const rs = resultStatus(student.result?.status);
         return <Badge tone={rs.tone}>{rs.label}</Badge>;
       },

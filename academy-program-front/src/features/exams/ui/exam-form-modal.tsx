@@ -70,7 +70,7 @@ export function ExamFields({
                 form.type === t ? "border-brand-outline bg-brand-subtle" : "border-edge bg-surface",
               )}
               aria-pressed={form.type === t} onClick={() => set("type", t)}>
-              <span className="font-semibold">{EXAM_TYPES[t].label}</span>
+              <span className="font-medium">{EXAM_TYPES[t].label}</span>
               <span className="text-caption text-fg-2">{EXAM_TYPES[t].desc}</span>
             </button>
           ))}

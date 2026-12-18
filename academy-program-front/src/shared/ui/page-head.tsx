@@ -18,7 +18,7 @@ export function PageHead({
     <div className="flex flex-wrap items-start justify-between gap-3 pb-1 max-tablet:pb-3.5">
       <div className="min-w-0 flex-[1_1_180px]">
         {back && (
-          <Link href={back.href} className="mb-3 inline-flex h-[30px] items-center gap-0.5 rounded-pill bg-surface pr-3 pl-1.5 text-caption font-semibold text-fg-2 hover:bg-hover hover:text-fg">
+          <Link href={back.href} className="mb-3 inline-flex h-[30px] items-center gap-0.5 rounded-pill bg-surface pr-3 pl-1.5 text-caption font-medium text-fg-2 hover:bg-hover hover:text-fg">
             <Icon name="chevL" size="s" />
             {back.label}
           </Link>

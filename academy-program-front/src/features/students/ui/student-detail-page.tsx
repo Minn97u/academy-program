@@ -128,7 +128,7 @@ export function StudentDetailPage({ id }: { id: number }) {
       width: "minmax(0, 1fr)",
       sortValue: (x) => x.score,
       cell: (x) =>
-        x.status === "ABSENT" ? <Badge>미응시</Badge> : <span className="font-semibold tabular-nums">{score(x.score)}</span>,
+        x.status === "ABSENT" ? <Badge>미응시</Badge> : <span className="font-medium tabular-nums">{score(x.score)}</span>,
     },
     {
       key: "diff",
@@ -152,7 +152,7 @@ export function StudentDetailPage({ id }: { id: number }) {
       width: "minmax(0, 0.8fr)",
       cell: (x) =>
         x.reportReady ? (
-          <Link href={`/exams/${x.examId}/report/${s.id}`} className="relative z-10 text-caption font-bold text-brand-ink underline-offset-3 hover:underline focus-visible:underline max-mobile:inline-flex max-mobile:min-h-11 max-mobile:items-center" aria-label={`${x.name} 리포트 보기`}>
+          <Link href={`/exams/${x.examId}/report/${s.id}`} className="relative z-10 text-caption font-semibold text-brand-ink underline-offset-3 hover:underline focus-visible:underline max-mobile:inline-flex max-mobile:min-h-11 max-mobile:items-center" aria-label={`${x.name} 리포트 보기`}>
             리포트
           </Link>
         ) : (
@@ -205,17 +205,17 @@ export function StudentDetailPage({ id }: { id: number }) {
         <MetaGrid className="mt-0 grid-cols-[repeat(auto-fit,minmax(min(135px,100%),1fr))] border-t-0">
           <div className="flex flex-col gap-0.5 pr-4">
             <span className="text-caption text-fg-2">최근 시험 점수</span>
-            <span className="text-display font-extrabold tracking-[-0.03em] tabular-nums">{score(s.recentScore)}</span>
+            <span className="text-display font-bold tracking-[-0.03em] tabular-nums">{score(s.recentScore)}</span>
             <span className="block truncate text-caption text-fg-2">{recentExam?.name ?? "응시 기록 없음"}</span>
           </div>
           <div className="flex flex-col gap-0.5 pr-4">
             <span className="text-caption text-fg-2">평균 점수</span>
-            <span className="text-display font-extrabold tracking-[-0.03em] tabular-nums">{score(s.avgScore)}</span>
+            <span className="text-display font-bold tracking-[-0.03em] tabular-nums">{score(s.avgScore)}</span>
             <span className="text-caption text-fg-2">응시 {s.scores.length}회</span>
           </div>
           <div className="flex flex-col gap-0.5 pr-4">
             <span className="text-caption text-fg-2">직전 시험 대비</span>
-            <span className={cn("pt-[5px] text-[15px] font-bold", dirTextClass(d))}>{signed(d)}</span>
+            <span className={cn("pt-[5px] text-[15px] font-semibold", dirTextClass(d))}>{signed(d)}</span>
           </div>
         </MetaGrid>
       )}
@@ -234,7 +234,7 @@ export function StudentDetailPage({ id }: { id: number }) {
               {s.weakUnits.slice(0, 6).map((w) => (
                 <li key={w.unit} className="flex min-w-0 flex-col gap-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-caption font-semibold">{w.unit}</span>
+                    <span className="text-caption font-medium">{w.unit}</span>
                     <span className="text-caption tabular-nums text-fg-2">
                       오답 {w.wrong}/{w.total}문항 · 시험 {w.exams}회
                     </span>
@@ -267,7 +267,7 @@ export function StudentDetailPage({ id }: { id: number }) {
       {tab === "attendance" && (
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-4 border-b border-line py-2.5 text-caption">
-            <span>누적 출석률 <strong>{pct(s.attendance.rate)}</strong></span>
+            <span>누적 출석률 <strong className="font-semibold">{pct(s.attendance.rate)}</strong></span>
             <span>출석 {s.attendance.present}회</span>
             <span>지각 {s.attendance.late}회</span>
             <span>결석 {s.attendance.absent}회</span>
@@ -286,7 +286,7 @@ export function StudentDetailPage({ id }: { id: number }) {
             </CardHeader>
             <div className="grid grid-cols-[repeat(7,minmax(0,1fr))] gap-px border border-line bg-line">
               {DOW.map((w) => (
-                <span key={w} className="bg-surface py-1 text-center text-xs font-semibold text-fg-2">
+                <span key={w} className="bg-surface py-1 text-center text-xs font-medium text-fg-2">
                   {w}
                 </span>
               ))}
@@ -295,8 +295,8 @@ export function StudentDetailPage({ id }: { id: number }) {
                 const a = attByDate.get(date);
                 return (
                   <div key={date} className={cn(CAL_CELL, !a && "bg-canvas text-fg-2")}>
-                    <span className={cn("font-semibold", date === today && "text-brand-ink")}>{Number(date.slice(8))}</span>
-                    {a && <span className={cn("self-start text-xs leading-[1.2] font-semibold whitespace-nowrap", ATT_TONE[a.status])}>{ATT_LABEL[a.status]}</span>}
+                    <span className={cn("font-medium", date === today && "text-brand-ink")}>{Number(date.slice(8))}</span>
+                    {a && <span className={cn("self-start text-xs leading-[1.2] font-medium whitespace-nowrap", ATT_TONE[a.status])}>{ATT_LABEL[a.status]}</span>}
                   </div>
                 );
               })}
@@ -306,7 +306,7 @@ export function StudentDetailPage({ id }: { id: number }) {
                 <summary className="cursor-pointer">이달의 출결 비고</summary>
                 <ul>
                   {s.attendanceRecords.filter((record) => record.date.startsWith(calMonth) && record.memo).map((record) => (
-                    <li key={record.date}><strong>{Number(record.date.slice(8))}일</strong> {record.memo}</li>
+                    <li key={record.date}><strong className="font-semibold">{Number(record.date.slice(8))}일</strong> {record.memo}</li>
                   ))}
                 </ul>
               </details>

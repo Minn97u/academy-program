@@ -98,7 +98,7 @@ function SettingsForm({ data, onSaved }: { data: Settings; onSaved: () => void }
         <CardTitle>데이터</CardTitle>
         <div className={SET_ROW}>
           <div className="flex min-w-0 flex-auto flex-col">
-            <span className="text-caption font-semibold">저장 위치</span>
+            <span className="text-caption font-medium">저장 위치</span>
             <span className="text-caption text-fg-2">정규반, 학생, 시험, 출결 기록은 각 관리 화면에서 수정하거나 삭제할 수 있습니다.</span>
           </div>
         </div>

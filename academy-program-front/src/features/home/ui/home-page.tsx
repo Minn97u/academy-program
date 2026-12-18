@@ -24,7 +24,7 @@ const SECTION_HEAD = "gap-3 border-b border-line px-5 py-4 max-phone:gap-x-2 max
 /** 글자만 있는 버튼은 안쪽 여백(sm 13px)만큼 당겨, 화살표가 아래 행의 오른쪽 끝과 한 줄에 오게 한다. */
 const HEAD_BUTTON = "-mr-[13px]";
 const ROW = "grid min-h-[77px] items-center gap-3 px-5 py-4 [&+&]:border-t [&+&]:border-line max-phone:gap-x-2 max-phone:px-3";
-const ITEM_TITLE = "font-bold wrap-anywhere";
+const ITEM_TITLE = "font-semibold wrap-anywhere";
 const ITEM_META = "text-caption text-fg-2";
 const META_GROUP = "flex flex-wrap gap-x-3";
 
@@ -104,7 +104,7 @@ function Dashboard({ today }: { today: string }) {
                 )}
               >
                 <div className={cn("flex min-w-0 flex-col [grid-area:time] tabular-nums", ITEM_META)}>
-                  <strong className="text-md font-extrabold text-fg">{room.startTime}</strong>
+                  <strong className="text-md font-bold text-fg">{room.startTime}</strong>
                   <span>{room.endTime}</span>
                 </div>
                 <div className="flex min-w-0 flex-col [grid-area:info]">

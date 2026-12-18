@@ -28,7 +28,7 @@ const NAV_ITEMS: { href: string; label: string; icon: IconName; tone: Tone }[] =
 const navClass = (on: boolean) =>
   cn(
     "group/nav flex min-h-12 w-full items-center gap-3 rounded-card px-1.5 transition-[background-color] duration-(--motion-fast) tablet:group-data-[collapsed=true]/sb:justify-center tablet:group-data-[collapsed=true]/sb:p-0",
-    on ? "bg-tone-soft font-extrabold text-fg" : "font-semibold text-fg-2 hover:bg-hover hover:text-fg",
+    on ? "bg-tone-soft font-bold text-fg" : "font-medium text-fg-2 hover:bg-hover hover:text-fg",
   );
 
 const NAV_IC =
@@ -86,7 +86,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="isolate flex min-h-screen print:block print:bg-white" onKeyDown={(event) => {
         if (mobileOpen && event.key === "Escape") closeMobileMenu();
       }}>
-        <a className="fixed top-2 left-2 z-100 -translate-y-[200%] rounded-pill bg-ink px-4 py-2.5 font-bold text-on-ink focus-visible:translate-y-0" href="#main">본문으로 건너뛰기</a>
+        <a className="fixed top-2 left-2 z-100 -translate-y-[200%] rounded-pill bg-ink px-4 py-2.5 font-semibold text-on-ink focus-visible:translate-y-0" href="#main">본문으로 건너뛰기</a>
         {mobileOpen && <button type="button" className="fixed inset-0 z-29 bg-scrim print:hidden" onClick={closeMobileMenu} tabIndex={-1} aria-label="메뉴 닫기" />}
         <aside ref={sidebar} id="app-sidebar" data-collapsed={collapsed}
           className={cn(

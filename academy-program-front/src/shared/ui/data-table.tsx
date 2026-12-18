@@ -14,8 +14,8 @@ export interface Column<T> {
   cell: (row: T) => React.ReactNode;
   /** CSS grid 트랙. 기본 `minmax(0, 1fr)`. */
   width?: string;
-  /** 폰 카드에서의 역할. 기본 `meta`. */
-  card?: "title" | "meta" | "trail" | "hide";
+  /** 폰 카드에서의 역할. 기본 `meta`. `wide`는 라벨을 단 채 한 줄을 다 쓴다(버튼 묶음 등). */
+  card?: "title" | "meta" | "wide" | "trail" | "hide";
   /** 있으면 머리글이 정렬 버튼이 된다. */
   sortValue?: (row: T) => string | number | null;
   align?: "start" | "end" | "center";
@@ -99,7 +99,7 @@ export function DataTable<T>({
     <div>
       {sortable.length > 0 && (
         <div className="hidden items-center gap-2.5 border-b border-line px-3.5 py-2.5 max-mobile:flex">
-          <label htmlFor={sortId} className="flex-none text-caption font-bold text-fg-2">정렬</label>
+          <label htmlFor={sortId} className="flex-none text-caption font-semibold text-fg-2">정렬</label>
           <select
             id={sortId}
             className={cn(inputClass, "h-9 min-w-0 flex-1")}
@@ -127,7 +127,7 @@ export function DataTable<T>({
       >
         <div role="table" aria-label={label} className="w-full min-w-[var(--table-min,0)] max-mobile:min-w-0" style={tableStyle}>
           <div role="rowgroup">
-            <div role="row" className={cn(GRID, "h-11 border-b border-line text-caption font-bold text-fg-3 max-mobile:hidden")}>
+            <div role="row" className={cn(GRID, "h-11 border-b border-line text-caption font-semibold text-fg-3 max-mobile:hidden")}>
               {columns.map((c) => {
                 const active = sort?.key === c.key ? sort.dir : null;
                 return (
@@ -212,17 +212,18 @@ export function DataTable<T>({
                             RAISED,
                             card === "trail" ? cn(ALIGN[c.align ?? "start"].split(" ")[0], "max-mobile:text-right") : ALIGN[c.align ?? "start"],
                             card === "hide" && "max-mobile:hidden",
-                            card === "title" && cn("max-mobile:row-1 max-mobile:font-bold", hasTrail ? "max-mobile:col-[1/span_4]" : "max-mobile:col-[1/-1]"),
+                            card === "title" && cn("max-mobile:row-1 max-mobile:font-semibold", hasTrail ? "max-mobile:col-[1/span_4]" : "max-mobile:col-[1/-1]"),
                             card === "trail" && "max-mobile:col-[5/-1] max-mobile:row-1 max-mobile:justify-self-end",
                             card === "meta" && "max-mobile:col-span-3",
+                            card === "wide" && "max-mobile:col-span-full",
                           )}
                         >
-                          {(card === "meta" || card === "trail") && (
+                          {(card === "meta" || card === "wide" || card === "trail") && (
                             <span
                               className={cn(
                                 "hidden text-caption text-fg-2",
                                 // 라벨은 값 위에 작게. 제목 옆 값은 자리가 좁아 보이지 않게 두되, 머리줄이 없으므로 낭독에는 남긴다.
-                                card === "meta" ? "max-mobile:mb-0.5 max-mobile:block" : "max-mobile:sr-only max-mobile:block",
+                                card !== "trail" ? "max-mobile:mb-0.5 max-mobile:block" : "max-mobile:sr-only max-mobile:block",
                               )}
                             >
                               {c.header}

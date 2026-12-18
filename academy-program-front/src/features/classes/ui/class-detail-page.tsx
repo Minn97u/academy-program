@@ -237,7 +237,7 @@ export function ClassDetailPage({ id }: { id: number }) {
 
 function examColumns(): Column<Exam>[] {
   return [
-    { key: "name", header: "시험명", width: "minmax(0, 2fr)", card: "title", sortValue: (x) => x.name, cell: (x) => <span className="block truncate font-semibold">{x.name}</span> },
+    { key: "name", header: "시험명", width: "minmax(0, 2fr)", card: "title", sortValue: (x) => x.name, cell: (x) => <span className="block truncate font-medium">{x.name}</span> },
     { key: "type", header: "유형", width: "minmax(0, 0.9fr)", cell: (x) => <span className="text-caption text-fg-2">{EXAM_TYPES[x.type].label}</span> },
     { key: "date", header: "날짜", width: "minmax(0, 1fr)", sortValue: (x) => x.date, cell: (x) => <span className="text-fg-2 tabular-nums">{dot(x.date)}</span> },
     {
@@ -250,7 +250,7 @@ function examColumns(): Column<Exam>[] {
         </span>
       ),
     },
-    { key: "avg", header: "평균", width: "minmax(0, 0.7fr)", sortValue: (x) => x.avgScore, cell: (x) => <span className="font-semibold tabular-nums">{score(x.avgScore)}</span> },
+    { key: "avg", header: "평균", width: "minmax(0, 0.7fr)", sortValue: (x) => x.avgScore, cell: (x) => <span className="font-medium tabular-nums">{score(x.avgScore)}</span> },
     {
       key: "status",
       header: "입력 상태",
@@ -263,10 +263,10 @@ function examColumns(): Column<Exam>[] {
 
 function attendanceColumns(): Column<Student>[] {
   return [
-    { key: "name", header: "학생", width: "minmax(0, 1.6fr)", card: "title", sortValue: (s) => s.name, cell: (s) => <span className="block truncate font-semibold">{s.name}</span> },
+    { key: "name", header: "학생", width: "minmax(0, 1.6fr)", card: "title", sortValue: (s) => s.name, cell: (s) => <span className="block truncate font-medium">{s.name}</span> },
     { key: "present", header: "출석", width: "minmax(0, 0.7fr)", cell: (s) => <span className="tabular-nums">{s.attendance.present}</span> },
     { key: "late", header: "지각", width: "minmax(0, 0.7fr)", cell: (s) => <span className="tabular-nums">{s.attendance.late}</span> },
     { key: "absent", header: "결석", width: "minmax(0, 0.7fr)", cell: (s) => <span className="tabular-nums">{s.attendance.absent}</span> },
-    { key: "rate", header: "출석률", width: "minmax(0, 0.8fr)", card: "trail", sortValue: (s) => s.attendance.rate, cell: (s) => <span className="font-semibold tabular-nums">{pct(s.attendance.rate)}</span> },
+    { key: "rate", header: "출석률", width: "minmax(0, 0.8fr)", card: "trail", sortValue: (s) => s.attendance.rate, cell: (s) => <span className="font-medium tabular-nums">{pct(s.attendance.rate)}</span> },
   ];
 }

@@ -15,10 +15,10 @@ export function studentColumns({ withClass = true }: { withClass?: boolean } = {
       sortValue: (s) => s.name,
       cell: (s) => (
         <span className="flex items-center gap-2.5">
-          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-brand-subtle text-caption font-bold text-brand-ink" aria-hidden="true">
+          <span className="grid size-[34px] flex-none place-items-center rounded-full bg-brand-subtle text-caption font-semibold text-brand-ink" aria-hidden="true">
             {initial(s.name)}
           </span>
-          <span className="block truncate font-semibold">{s.name}</span>
+          <span className="block truncate font-medium">{s.name}</span>
         </span>
       ),
     },
@@ -49,7 +49,7 @@ export function studentColumns({ withClass = true }: { withClass?: boolean } = {
       width: "minmax(0, 0.9fr)",
       card: "trail",
       sortValue: (s) => s.recentScore,
-      cell: (s) => <span className="font-semibold tabular-nums">{score(s.recentScore)}</span>,
+      cell: (s) => <span className="font-medium tabular-nums">{score(s.recentScore)}</span>,
     },
     {
       key: "avg",

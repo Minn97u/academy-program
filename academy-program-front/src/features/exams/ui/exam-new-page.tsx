@@ -38,10 +38,10 @@ function Stepper({ step }: { step: number }) {
     <div className="flex flex-wrap items-center gap-2">
       {STEPS.map((label, i) => (
         <div key={label} className="flex items-center gap-2">
-          <div className={cn("flex items-center gap-2.5 text-body font-bold", i === step ? "text-fg" : "text-fg-2")} aria-current={i === step ? "step" : undefined}>
+          <div className={cn("flex items-center gap-2.5 text-body font-semibold", i === step ? "text-fg" : "text-fg-2")} aria-current={i === step ? "step" : undefined}>
             <span
               className={cn(
-                "grid size-[30px] place-items-center rounded-full text-caption font-extrabold",
+                "grid size-[30px] place-items-center rounded-full text-caption font-bold",
                 i === step ? "bg-brand text-on-brand" : i < step ? "bg-brand-subtle text-brand-ink" : "bg-hover",
               )}
             >
@@ -99,7 +99,7 @@ function Wizard({ classId, today }: { classId?: number; today: string }) {
       {/* ref가 필요해 Card 대신 같은 클래스를 직접 쓴다. */}
       <section ref={bodyRef} className="flex min-w-0 flex-col gap-5 rounded-panel bg-surface px-6 py-[22px] max-phone:px-3.5">
         <div>
-          <h2 className="text-title font-extrabold tracking-[-0.02em]">기본 정보</h2>
+          <h2 className="text-title font-bold tracking-[-0.02em]">기본 정보</h2>
           <CardDescription>시험명과 대상 정규반, 총점과 문항 수를 입력하세요.</CardDescription>
         </div>
         <ExamFields
@@ -216,7 +216,7 @@ function Created({ examId, done }: { examId: number; done: boolean }) {
         <Card as="section" pad className="flex flex-col gap-3" aria-label="등록된 시험 정보">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
-              <h2 className="text-title font-extrabold tracking-[-0.02em]">{`'${exam.name}' 시험이 등록됐어요`}</h2>
+              <h2 className="text-title font-bold tracking-[-0.02em]">{`'${exam.name}' 시험이 등록됐어요`}</h2>
               <p className="mt-1 text-caption text-fg-2">
                 {[cls?.name ?? exam.className, dot(exam.date), `${exam.total}점`, `${exam.questionCount}문항`].join(" · ")}
               </p>
@@ -233,7 +233,7 @@ function Created({ examId, done }: { examId: number; done: boolean }) {
         </Card>
         <Card as="section" pad className="flex flex-col gap-5">
           <div>
-            <h2 className="text-title font-extrabold tracking-[-0.02em]">시험지 분석 (선택)</h2>
+            <h2 className="text-title font-bold tracking-[-0.02em]">시험지 분석 (선택)</h2>
             <CardDescription>시험지를 올리면 AI가 문항별 단원과 유형을 분석해요. 나중에 시험 화면의 문항 분석 탭에서 해도 돼요.</CardDescription>
           </div>
           <PaperPanel examId={exam.id} onChanged={reload} onDirtyChange={onDirtyChange} />
@@ -291,7 +291,7 @@ function Created({ examId, done }: { examId: number; done: boolean }) {
           <Icon name="check" size="l" />
         </span>
         <div>
-          <h2 className="text-title font-extrabold tracking-[-0.02em]">시험이 등록되었어요!</h2>
+          <h2 className="text-title font-bold tracking-[-0.02em]">시험이 등록되었어요!</h2>
           <p className="mt-1 text-caption text-fg-2">
             이제 학생별 점수와 오답 문항을 입력할 차례예요.
           </p>
@@ -308,7 +308,7 @@ function Created({ examId, done }: { examId: number; done: boolean }) {
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between gap-3 border-b border-line py-2.5 text-caption">
               <span className="text-fg-2">{k}</span>
-              <span className="text-right font-semibold">
+              <span className="text-right font-medium">
                 {v}
               </span>
             </div>

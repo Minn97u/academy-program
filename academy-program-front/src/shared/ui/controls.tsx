@@ -123,7 +123,7 @@ export function Chips<T extends string | number>({
 export function Empty({ title, desc, action, className }: { title: string; desc?: string; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center gap-2.5 px-5 py-10 text-center", className)}>
-      <p className="text-md font-bold">{title}</p>
+      <p className="text-md font-semibold">{title}</p>
       {desc && <p className="text-caption text-fg-2">{desc}</p>}
       {action}
     </div>
@@ -186,7 +186,7 @@ export function Loading({ shape = "list" }: { shape?: "list" | "detail" | "form"
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-error-bg px-[18px] py-3.5 text-caption font-semibold text-error"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-card bg-error-bg px-[18px] py-3.5 text-caption font-medium text-error"
       role="alert"
     >
       <span className="min-w-0">{message}</span>

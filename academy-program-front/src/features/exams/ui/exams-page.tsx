@@ -28,7 +28,7 @@ const COLUMNS: Column<Exam>[] = [
         <span className="text-fg-2">
           <Icon name="file" size="s" />
         </span>
-        <span className="truncate font-semibold">{x.name}</span>
+        <span className="truncate font-medium">{x.name}</span>
       </span>
     ),
   },
@@ -36,7 +36,7 @@ const COLUMNS: Column<Exam>[] = [
   { key: "class", header: "대상 정규반", width: "minmax(0, 1.2fr)", sortValue: (x) => x.className, cell: (x) => <span className="block truncate text-caption">{x.className}</span> },
   { key: "date", header: "시험 날짜", width: "minmax(0, .8fr)", sortValue: (x) => x.date, cell: (x) => <span className="tabular-nums text-fg-2">{dot(x.date)}</span> },
   { key: "total", header: "총점", width: "minmax(0, .5fr)", card: "hide", cell: (x) => <span className="tabular-nums">{x.total}</span> },
-  { key: "avg", header: "평균 점수", width: "minmax(0, .7fr)", sortValue: (x) => x.avgScore, cell: (x) => <span className="font-semibold tabular-nums">{score(x.avgScore)}</span> },
+  { key: "avg", header: "평균 점수", width: "minmax(0, .7fr)", sortValue: (x) => x.avgScore, cell: (x) => <span className="font-medium tabular-nums">{score(x.avgScore)}</span> },
   {
     key: "entered",
     header: "입력/응시",

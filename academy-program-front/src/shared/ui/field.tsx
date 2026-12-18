@@ -1,7 +1,7 @@
 "use client";
 
 /** 폼 라벨. Field 밖에서 라벨만 따로 그릴 때도 쓴다. */
-export const labelClass = "mb-1.5 block text-caption font-bold text-fg-2";
+export const labelClass = "mb-1.5 block text-caption font-semibold text-fg-2";
 
 /** 입력 아래 오류 문구. */
 export const errorTextClass = "mt-1.5 text-caption text-error";
