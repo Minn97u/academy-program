@@ -14,6 +14,7 @@ import { Icon } from "@/shared/ui/icon";
 import { buttonVariants } from "@/shared/ui/kit/button";
 import { PageHead } from "@/shared/ui/page-head";
 import { linkClass } from "@/shared/ui/text-link";
+import { classTone, TodayClock } from "./today-clock";
 
 /** 홈 두 구역의 카드. 카드 폭이 좁아질 때를 container query로 알아야 해서 `@container`다. */
 const SECTION = "flex flex-col overflow-hidden @container";
@@ -90,8 +91,12 @@ function Dashboard({ today }: { today: string }) {
           {classes.error && <ErrorBox message={classes.error} onRetry={classes.reload} />}
           {attendance.error && <ErrorBox message="출결 상태를 불러오지 못했어요." onRetry={attendance.reload} />}
           {classes.loading && <Loading shape="list" />}
-          {classes.data && todayClasses.length === 0 && <Empty className="flex-1 justify-center" title="오늘 예정된 수업이 없습니다." />}
-          {todayClasses.map((room) => {
+          {classes.data && (
+            <div className="border-b border-line">
+              <TodayClock classes={todayClasses} />
+            </div>
+          )}
+          {todayClasses.map((room, index) => {
             const students = sheets.get(room.id);
             const remaining = students?.filter((student) => student.status === null).length;
             return (
@@ -100,12 +105,15 @@ function Dashboard({ today }: { today: string }) {
                 className={cn(
                   ROW,
                   // 카드가 좁으면 출결 상태를 반 이름 아래로 내린다. 시간 칸 너비(--time-w)는 ≤480px에서 줄어든다.
-                  "[--time-w:50px] grid-cols-[var(--time-w)_minmax(0,1fr)_auto_auto] [grid-template-areas:'time_info_status_action'] max-phone:[--time-w:42px] max-phone:grid-cols-[var(--time-w)_minmax(0,1fr)_auto] @max-[420px]:grid-cols-[var(--time-w)_minmax(0,1fr)_auto] @max-[420px]:gap-y-1 @max-[420px]:[grid-template-areas:'time_info_action'_'time_status_action']",
+                  "[--time-w:64px] grid-cols-[var(--time-w)_minmax(0,1fr)_auto_auto] [grid-template-areas:'time_info_status_action'] max-phone:[--time-w:56px] max-phone:grid-cols-[var(--time-w)_minmax(0,1fr)_auto] @max-[420px]:grid-cols-[var(--time-w)_minmax(0,1fr)_auto] @max-[420px]:gap-y-1 @max-[420px]:[grid-template-areas:'time_info_action'_'time_status_action']",
                 )}
               >
                 <div className={cn("flex min-w-0 flex-col [grid-area:time] tabular-nums", ITEM_META)}>
-                  <strong className="text-md font-bold text-fg">{room.startTime}</strong>
-                  <span>{room.endTime}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className={cn(classTone(index), "size-2 flex-none rounded-full bg-tone")} aria-hidden="true" />
+                    <strong className="text-md font-bold text-fg">{room.startTime}</strong>
+                  </span>
+                  <span className="pl-3.5">{room.endTime}</span>
                 </div>
                 <div className="flex min-w-0 flex-col [grid-area:info]">
                   <h3 className={ITEM_TITLE}><Link href={`/classes/${room.id}`} className={linkClass}>{room.name}</Link></h3>
