@@ -14,27 +14,19 @@ import { Icon } from "@/shared/ui/icon";
 import { buttonVariants } from "@/shared/ui/kit/button";
 import { PageHead } from "@/shared/ui/page-head";
 import { linkClass } from "@/shared/ui/text-link";
+import { HEAD_BUTTON, ITEM_META, ITEM_TITLE, META_GROUP, ROW, SECTION, SECTION_HEAD } from "./styles";
 import { classTone, TodayClock } from "./today-clock";
+import { WatchStudents } from "./watch-students";
 
-/** 홈 두 구역의 카드. 카드 폭이 좁아질 때를 container query로 알아야 해서 `@container`다. */
-const SECTION = "flex flex-col overflow-hidden @container";
 /** 두 카드는 폭과 높이가 같고, 행 높이도 같아 구분선이 좌우로 이어진다. */
 const GRID = "grid grid-cols-2 gap-5 tablet:max-laptop:grid-cols-1 max-mobile:grid-cols-1";
-/** 카드 머리. 좌우 여백은 아래 행과 같게 둔다. */
-const SECTION_HEAD = "gap-3 border-b border-line px-5 py-4 max-phone:gap-x-2 max-phone:px-3";
-/** 글자만 있는 버튼은 안쪽 여백(sm 13px)만큼 당겨, 화살표가 아래 행의 오른쪽 끝과 한 줄에 오게 한다. */
-const HEAD_BUTTON = "-mr-[13px]";
-const ROW = "grid min-h-[77px] items-center gap-3 px-5 py-4 [&+&]:border-t [&+&]:border-line max-phone:gap-x-2 max-phone:px-3";
-const ITEM_TITLE = "font-semibold wrap-anywhere";
-const ITEM_META = "text-caption text-fg-2";
-const META_GROUP = "flex flex-wrap gap-x-3";
 
 export function HomePage() {
   const today = useToday();
   return today ? <Dashboard today={today} /> : <HomeSkeleton />;
 }
 
-/** 홈의 두 구역(오늘 수업 · 최근 시험) 모양을 미리 잡아 두는 뼈대. */
+/** 홈의 세 구역(오늘 수업 · 최근 시험 · 살펴볼 학생) 모양을 미리 잡아 두는 뼈대. */
 function HomeSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true">
@@ -47,6 +39,9 @@ function HomeSkeleton() {
           <Loading shape="list" />
         </Card>
       </div>
+      <Card as="section" className={SECTION} aria-label="살펴볼 학생 불러오는 중">
+        <Loading shape="list" />
+      </Card>
     </div>
   );
 }
@@ -174,6 +169,8 @@ function Dashboard({ today }: { today: string }) {
           })}
         </Card>
       </div>
+
+      <WatchStudents classIds={classes.data ? myClassIds : null} />
     </div>
   );
 }
