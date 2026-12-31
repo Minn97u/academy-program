@@ -1,4 +1,4 @@
-import { ExamsPage } from "@/features/exams/ExamsPage";
+import { ExamsPage } from "@/features/exams";
 
 export default function Page() {
   return <ExamsPage />;

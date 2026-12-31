@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AppShell } from "@/features/shell/AppShell";
+import { AppShell } from "@/shared/layout/app-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {

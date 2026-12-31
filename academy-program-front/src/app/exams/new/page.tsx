@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ExamNewPage } from "@/features/exams/ExamNewPage";
+import { ExamNewPage } from "@/features/exams";
 import { Loading } from "@/shared/ui/controls";
 
 type SearchParams = Promise<{ classId?: string | string[]; exam?: string | string[]; done?: string | string[] }>;

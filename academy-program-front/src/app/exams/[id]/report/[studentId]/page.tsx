@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ExamReportPage } from "@/features/exams/ExamReportPage";
+import { ExamReportPage } from "@/features/exams";
 import { routeId } from "@/shared/lib/route-id";
 import { Loading } from "@/shared/ui/controls";
 

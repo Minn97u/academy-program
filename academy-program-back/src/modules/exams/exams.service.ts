@@ -8,7 +8,7 @@ import { CreateExamDto } from './dto/create-exam.dto';
 import { ListExamsDto } from './dto/list-exams.dto';
 import { UpdateExamDto } from './dto/update-exam.dto';
 import { UpsertResultDto } from './dto/upsert-result.dto';
-import { PaperStorage } from './paper.storage';
+import { PaperStorage } from './paper/paper.storage';
 import { toQuestionView } from './question-view';
 
 const examInclude = {

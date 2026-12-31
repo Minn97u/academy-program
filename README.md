@@ -191,8 +191,8 @@ academy-program/
 ├─ academy-program-front/     Next.js 16 · React 19
 │  └─ src/
 │     ├─ app/                 라우트 (page.tsx는 features의 페이지 컴포넌트를 렌더)
-│     ├─ features/            shell · home · classes · students · exams · attendance · settings
-│     └─ shared/              api · lib · types · ui
+│     ├─ features/            home · classes · students · exams · attendance · settings (각각 index.ts · ui/ · lib/)
+│     └─ shared/              api · hooks · lib · layout · types · ui
 ├─ academy-program-back/      NestJS 11 · Prisma 7
 │  ├─ src/
 │  │  ├─ common/              filters · interceptors · validators · lib

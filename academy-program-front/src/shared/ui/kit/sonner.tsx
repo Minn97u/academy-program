@@ -11,25 +11,25 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="bottom-right"
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4 text-(--c-green)" />,
+        success: <CircleCheckIcon className="size-4 text-green" />,
         info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4 text-(--c-yellow)" />,
-        error: <OctagonXIcon className="size-4 text-(--c-red)" />,
+        warning: <TriangleAlertIcon className="size-4 text-yellow" />,
+        error: <OctagonXIcon className="size-4 text-red" />,
         loading: <Loader2Icon className="size-4 animate-spin" />,
       }}
       style={
         {
-          "--normal-bg": "var(--c-ink)",
-          "--normal-text": "var(--c-on-ink)",
-          "--normal-border": "var(--c-ink)",
+          "--normal-bg": "var(--color-ink)",
+          "--normal-text": "var(--color-on-ink)",
+          "--normal-border": "var(--color-ink)",
           "--border-radius": "var(--radius-pill)",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast font-sans !w-fit !max-w-[calc(100vw-3rem)] !px-5 !shadow-(--shadow-overlay) ml-auto max-[600px]:mr-8",
-          title: "!text-sm !font-bold",
-          actionButton: "!rounded-full !bg-(--c-on-ink) !text-(--c-ink) !font-bold",
+          toast: "cn-toast font-sans !w-fit !max-w-[calc(100vw-3rem)] !px-5 !shadow-overlay ml-auto max-[600px]:mr-8",
+          title: "!text-sm !font-semibold",
+          actionButton: "!rounded-full !bg-on-ink !text-ink !font-semibold",
         },
       }}
       {...props}

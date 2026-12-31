@@ -1,4 +1,4 @@
-import { AttendancePage } from "@/features/attendance/AttendancePage";
+import { AttendancePage } from "@/features/attendance";
 
 export default function Page() {
   return <AttendancePage />;
